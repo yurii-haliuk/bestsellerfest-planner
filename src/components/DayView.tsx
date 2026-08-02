@@ -6,7 +6,9 @@ import type { DayId, Event } from '../types';
 import { EventCard } from './EventCard';
 import { VisibilityPicker } from './VisibilityPicker';
 
-const PX_PER_MIN = 1.6;
+// 1.9 px/хв → 30-хвилинний крок сітки = 57px (див. .stage-col__body у styles.css).
+// Масштаб підібраний під серифний шрифт карток, щоб назви не обрізались.
+const PX_PER_MIN = 1.9;
 const HOURS = Array.from(
   { length: (DAY_END_MIN - DAY_START_MIN) / 60 + 1 },
   (_, i) => DAY_START_MIN + i * 60,

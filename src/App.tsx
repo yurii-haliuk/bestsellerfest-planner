@@ -7,6 +7,7 @@ import { GroupView } from './components/GroupView';
 import { SettingsView } from './components/SettingsView';
 import { SidePanel } from './components/SidePanel';
 import { SummaryView } from './components/SummaryView';
+import { ThemeToggle } from './components/ThemeToggle';
 import { RATABLE_TOTAL } from './program';
 import { useStore } from './store';
 import type { DayId, Event } from './types';
@@ -105,6 +106,7 @@ export default function App() {
             ●
           </span>
         )}
+        <ThemeToggle />
         {auth.available &&
           (auth.userId ? (
             <button className="btn" onClick={() => setView('settings')} title={auth.email ?? ''}>
