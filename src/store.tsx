@@ -2,19 +2,35 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
+import {
+  createRoom as apiCreateRoom,
+  getRoom,
+  parseRoomHash,
+  roomLink,
+  saveProfile,
+  setRevealedRemote,
+  syncConfigured,
+  type RoomData,
+  type RoomRef,
+} from './lib/sync';
 import type { Notes, ProfileId, Rating, Ratings } from './types';
 
 const SCHEMA_VERSION = 1;
+const POLL_MS = 8000;
+const PUSH_DEBOUNCE_MS = 800;
 
 const K = {
   activeProfile: 'bsf:activeProfile',
   revealed: 'bsf:revealed',
   ratings: (p: ProfileId) => `bsf:ratings:${p}`,
   notes: (p: ProfileId) => `bsf:notes:${p}`,
+  room: 'bsf:room',
   schemaVersion: 'bsf:schemaVersion',
 };
 
@@ -36,6 +52,8 @@ function write(key: string, value: unknown) {
   }
 }
 
+export type SyncStatus = 'off' | 'syncing' | 'ok' | 'error';
+
 export interface StoreState {
   profile: ProfileId;
   revealed: boolean;
@@ -48,6 +66,14 @@ export interface StoreState {
   resetProfile: (p: ProfileId) => void;
   exportState: () => string;
   importState: (json: string) => string | null; // повертає текст помилки або null
+  // Онлайн-кімната
+  syncAvailable: boolean;
+  room: RoomRef | null;
+  roomUrl: string | null;
+  syncStatus: SyncStatus;
+  syncError: string | null;
+  createNewRoom: () => Promise<string>;
+  leaveRoom: () => void;
 }
 
 const StoreCtx = createContext<StoreState | null>(null);
@@ -65,16 +91,153 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     yura: read<Notes>(K.notes('yura'), {}),
     dima: read<Notes>(K.notes('dima'), {}),
   }));
+  const [room, setRoom] = useState<RoomRef | null>(() => read<RoomRef | null>(K.room, null));
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('off');
+  const [syncError, setSyncError] = useState<string | null>(null);
   write(K.schemaVersion, SCHEMA_VERSION);
 
-  const setProfile = useCallback((p: ProfileId) => {
-    setProfileState(p);
-    write(K.activeProfile, p);
+  // Актуальні значення для колбеків/таймерів без переліку залежностей.
+  const ref = useRef({ profile, ratings, notes, room, revealed });
+  ref.current = { profile, ratings, notes, room, revealed };
+  const pushTimer = useRef<number | null>(null);
+
+  const applyProfileData = useCallback(
+    (p: ProfileId, r: Ratings, n: Notes) => {
+      setRatings((prev) => {
+        write(K.ratings(p), r);
+        return { ...prev, [p]: r };
+      });
+      setNotes((prev) => {
+        write(K.notes(p), n);
+        return { ...prev, [p]: n };
+      });
+    },
+    [],
+  );
+
+  /** Втягнути стан кімнати; skipProfile — профіль, який зараз редагується локально. */
+  const applyRoom = useCallback(
+    (data: RoomData, skipProfile: ProfileId | null) => {
+      setRevealedState(data.revealed);
+      write(K.revealed, data.revealed);
+      for (const p of ['yura', 'dima'] as ProfileId[]) {
+        if (p === skipProfile) continue;
+        const remote = data.profiles[p];
+        if (remote) applyProfileData(p, remote.ratings ?? {}, remote.notes ?? {});
+      }
+    },
+    [applyProfileData],
+  );
+
+  const pushOwnProfile = useCallback(async () => {
+    const { room, profile, ratings, notes } = ref.current;
+    if (!room) return;
+    try {
+      setSyncStatus('syncing');
+      await saveProfile(room, profile, ratings[profile], notes[profile]);
+      setSyncStatus('ok');
+      setSyncError(null);
+    } catch (e: any) {
+      setSyncStatus('error');
+      setSyncError(e?.message ?? 'помилка збереження');
+    }
   }, []);
+
+  const schedulePush = useCallback(() => {
+    if (!ref.current.room) return;
+    if (pushTimer.current) window.clearTimeout(pushTimer.current);
+    pushTimer.current = window.setTimeout(pushOwnProfile, PUSH_DEBOUNCE_MS);
+  }, [pushOwnProfile]);
+
+  const pull = useCallback(async () => {
+    const { room, profile } = ref.current;
+    if (!room) return;
+    try {
+      const data = await getRoom(room);
+      applyRoom(data, profile);
+      setSyncStatus('ok');
+      setSyncError(null);
+    } catch (e: any) {
+      setSyncStatus('error');
+      setSyncError(e?.message ?? 'кімната недоступна');
+    }
+  }, [applyRoom]);
+
+  const joinRoom = useCallback(
+    async (target: RoomRef) => {
+      setSyncStatus('syncing');
+      const data = await getRoom(target); // кидає, якщо код хибний
+      setRoom(target);
+      write(K.room, target);
+      // Сервер — джерело правди для всіх профілів, які там уже є;
+      // свій профіль, якщо на сервері порожньо, а локально є оцінки — заливаємо.
+      applyRoom(data, null);
+      const { profile, ratings, notes } = ref.current;
+      if (!data.profiles[profile] && Object.keys(ratings[profile]).length > 0) {
+        await saveProfile(target, profile, ratings[profile], notes[profile]);
+      }
+      setSyncStatus('ok');
+      setSyncError(null);
+    },
+    [applyRoom],
+  );
+
+  // Старт: кімната з URL-хеша (пріоритет) або збережена раніше.
+  useEffect(() => {
+    if (!syncConfigured()) return;
+    const fromHash = parseRoomHash(location.hash);
+    const target = fromHash ?? room;
+    if (!target) return;
+    joinRoom(target).catch((e) => {
+      setSyncStatus('error');
+      setSyncError(e?.message ?? 'не вдалося приєднатися до кімнати');
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Періодичне опитування + оновлення при поверненні на вкладку.
+  useEffect(() => {
+    if (!room) {
+      setSyncStatus('off');
+      return;
+    }
+    const t = window.setInterval(pull, POLL_MS);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') pull();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.clearInterval(t);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [room, pull]);
+
+  const setProfile = useCallback(
+    (p: ProfileId) => {
+      setProfileState(p);
+      write(K.activeProfile, p);
+      // Новий активний профіль міг редагуватися з іншого пристрою — підтягуємо сервер.
+      const { room } = ref.current;
+      if (room)
+        getRoom(room)
+          .then((data) => {
+            const remote = data.profiles[p];
+            if (remote) applyProfileData(p, remote.ratings ?? {}, remote.notes ?? {});
+          })
+          .catch(() => {});
+    },
+    [applyProfileData],
+  );
 
   const setRevealed = useCallback((v: boolean) => {
     setRevealedState(v);
     write(K.revealed, v);
+    const { room } = ref.current;
+    if (room)
+      setRevealedRemote(room, v).catch((e) => {
+        setSyncStatus('error');
+        setSyncError(e?.message ?? 'помилка синхронізації');
+      });
   }, []);
 
   const rate = useCallback(
@@ -86,8 +249,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         write(K.ratings(profile), mine);
         return { ...prev, [profile]: mine };
       });
+      schedulePush();
     },
-    [profile],
+    [profile, schedulePush],
   );
 
   const setNote = useCallback(
@@ -99,19 +263,51 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         write(K.notes(profile), mine);
         return { ...prev, [profile]: mine };
       });
+      schedulePush();
     },
-    [profile],
+    [profile, schedulePush],
   );
 
-  const resetProfile = useCallback((p: ProfileId) => {
-    setRatings((prev) => {
-      write(K.ratings(p), {});
-      return { ...prev, [p]: {} };
-    });
-    setNotes((prev) => {
-      write(K.notes(p), {});
-      return { ...prev, [p]: {} };
-    });
+  const resetProfile = useCallback(
+    (p: ProfileId) => {
+      setRatings((prev) => {
+        write(K.ratings(p), {});
+        return { ...prev, [p]: {} };
+      });
+      setNotes((prev) => {
+        write(K.notes(p), {});
+        return { ...prev, [p]: {} };
+      });
+      const { room } = ref.current;
+      if (room) saveProfile(room, p, {}, {}).catch(() => {});
+    },
+    [],
+  );
+
+  const createNewRoom = useCallback(async (): Promise<string> => {
+    setSyncStatus('syncing');
+    const newRoom = await apiCreateRoom();
+    setRoom(newRoom);
+    write(K.room, newRoom);
+    const { ratings, notes, revealed } = ref.current;
+    await Promise.all([
+      saveProfile(newRoom, 'yura', ratings.yura, notes.yura),
+      saveProfile(newRoom, 'dima', ratings.dima, notes.dima),
+      setRevealedRemote(newRoom, revealed),
+    ]);
+    setSyncStatus('ok');
+    setSyncError(null);
+    const url = roomLink(newRoom);
+    history.replaceState(null, '', url);
+    return url;
+  }, []);
+
+  const leaveRoom = useCallback(() => {
+    setRoom(null);
+    write(K.room, null);
+    setSyncStatus('off');
+    setSyncError(null);
+    history.replaceState(null, '', location.pathname + location.search);
   }, []);
 
   const exportState = useCallback(() => {
@@ -160,6 +356,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setRevealedState(data.revealed);
       write(K.revealed, data.revealed);
     }
+    // В кімнаті імпорт заливає обидва профілі на сервер.
+    const { room } = ref.current;
+    if (room) {
+      saveProfile(room, 'yura', r.yura, nt.yura).catch(() => {});
+      saveProfile(room, 'dima', r.dima, nt.dima).catch(() => {});
+    }
     return null;
   }, []);
 
@@ -176,8 +378,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       resetProfile,
       exportState,
       importState,
+      syncAvailable: syncConfigured(),
+      room,
+      roomUrl: room ? roomLink(room) : null,
+      syncStatus,
+      syncError,
+      createNewRoom,
+      leaveRoom,
     }),
-    [profile, revealed, ratings, notes, setProfile, setRevealed, rate, setNote, resetProfile, exportState, importState],
+    [profile, revealed, ratings, notes, setProfile, setRevealed, rate, setNote, resetProfile, exportState, importState, room, syncStatus, syncError, createNewRoom, leaveRoom],
   );
 
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;

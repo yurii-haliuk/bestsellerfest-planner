@@ -19,7 +19,7 @@ const VIEWS: { id: View; label: string }[] = [
 ];
 
 export default function App() {
-  const { profile, setProfile, revealed, setRevealed, ratings } = useStore();
+  const { profile, setProfile, revealed, setRevealed, ratings, room, syncStatus } = useStore();
   const [view, setView] = useState<View>('day');
   const [day, setDay] = useState<DayId>('d1');
   const [selected, setSelected] = useState<Event | null>(null);
@@ -50,6 +50,20 @@ export default function App() {
         <span className="header__progress" title="Прогрес оцінювання — видно завжди, зміст оцінок він не розкриває">
           {progress}
         </span>
+        {room && (
+          <span
+            className={`sync-dot sync-dot--${syncStatus}`}
+            title={
+              syncStatus === 'ok'
+                ? 'Онлайн-кімната: синхронізовано'
+                : syncStatus === 'syncing'
+                  ? 'Онлайн-кімната: синхронізація…'
+                  : 'Онлайн-кімната: помилка синхронізації'
+            }
+          >
+            ●
+          </span>
+        )}
         <div className="header__profile">
           <span className="header__who">Оцінює:</span>
           {(['yura', 'dima'] as ProfileId[]).map((p) => (

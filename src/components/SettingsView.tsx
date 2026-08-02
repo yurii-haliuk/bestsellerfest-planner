@@ -6,10 +6,24 @@ import { PROFILE_LABEL } from '../types';
 import { AuthorPhoto } from './AuthorPhoto';
 
 export function SettingsView() {
-  const { revealed, setRevealed, resetProfile, exportState, importState, ratings } = useStore();
+  const {
+    revealed, setRevealed, resetProfile, exportState, importState, ratings,
+    syncAvailable, room, roomUrl, syncStatus, syncError, createNewRoom, leaveRoom,
+  } = useStore();
   const { authors, photoStatus } = useTop20();
   const fileRef = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [roomMsg, setRoomMsg] = useState<string | null>(null);
+
+  const copyRoomLink = async () => {
+    if (!roomUrl) return;
+    try {
+      await navigator.clipboard.writeText(roomUrl);
+      setRoomMsg('Посилання скопійовано — надішліть його напарнику або збережіть собі.');
+    } catch {
+      setRoomMsg('Не вдалося скопіювати автоматично — виділіть лінк вручну.');
+    }
+  };
 
   const download = async () => {
     const filename = `bestsellerfest-plan-${new Date().toISOString().slice(0, 10)}.json`;
@@ -45,6 +59,61 @@ export function SettingsView() {
 
   return (
     <div className="settings">
+      {syncAvailable && (
+        <section>
+          <h3>
+            Онлайн-кімната{' '}
+            {room && (
+              <span className={`sync-badge sync-badge--${syncStatus}`}>
+                {syncStatus === 'ok' ? 'синхронізовано' : syncStatus === 'syncing' ? 'синхронізація…' : 'помилка'}
+              </span>
+            )}
+          </h3>
+          {!room ? (
+            <>
+              <p>
+                Кімната зберігає оцінки обох онлайн і синхронізує їх між пристроями.
+                Доступ відновлюється секретним посиланням — збережіть його. Реєстрація не потрібна.
+              </p>
+              <button
+                className="btn btn--primary"
+                onClick={() =>
+                  createNewRoom()
+                    .then(() => setRoomMsg('Кімнату створено. Скопіюйте посилання нижче.'))
+                    .catch((e) => setRoomMsg(`Не вдалося створити кімнату: ${e?.message}`))
+                }
+              >
+                Створити кімнату
+              </button>
+            </>
+          ) : (
+            <>
+              <p>
+                Ваше секретне посилання (це і запрошення для напарника, і ключ відновлення
+                доступу з будь-якого пристрою — нікому стороннім його не показуйте):
+              </p>
+              <p className="room-link">
+                <code>{roomUrl}</code>
+              </p>
+              <div className="settings__row">
+                <button className="btn" onClick={copyRoomLink}>Скопіювати посилання</button>
+                <button
+                  className="btn btn--danger"
+                  onClick={() => {
+                    if (confirm('Від’єднатися від кімнати? Дані залишаться і на сервері, і локально; повернутися можна за посиланням.'))
+                      leaveRoom();
+                  }}
+                >
+                  Від&rsquo;єднатися
+                </button>
+              </div>
+              {syncError && <p className="settings__msg">Помилка: {syncError}</p>}
+            </>
+          )}
+          {roomMsg && <p className="settings__msg">{roomMsg}</p>}
+        </section>
+      )}
+
       <section>
         <h3>Стан</h3>
         <p>
