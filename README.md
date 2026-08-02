@@ -1,7 +1,13 @@
 # BestsellerFest 2026 — планувальник
 
-Локальна апка для двох (Юра + Діма) для планування відвідування BestsellerFest,
+Апка для двох (Юра + Діма) для планування відвідування BestsellerFest,
 7–9 серпня 2026, !FESTrepublic, Львів.
+
+**Онлайн: https://yurii-haliuk.github.io/bestsellerfest-planner/**
+
+Деплой автоматичний: пуш у `main` → GitHub Actions (тести + збірка) → GitHub Pages.
+Стан живе в localStorage кожного браузера окремо — між пристроями дані
+переносяться через експорт/імпорт JSON у «Налаштуваннях».
 
 ## Запуск
 
