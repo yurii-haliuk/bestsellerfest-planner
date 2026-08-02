@@ -65,10 +65,12 @@ returns boolean language sql security definer set search_path = public as $$
 $$;
 
 -- ── Політики ───────────────────────────────────────────────────────────
--- profiles: імена видно всім залогіненим (потрібно для списків учасників).
+-- profiles: своє ім'я + імена співучасників спільних груп. Ширший доступ дозволив би
+-- будь-якому зареєстрованому перелічити всіх користувачів сервісу.
 drop policy if exists profiles_select on public.profiles;
 create policy profiles_select on public.profiles
-  for select to authenticated using (true);
+  for select to authenticated
+  using (id = auth.uid() or shares_group_with(id));
 drop policy if exists profiles_insert_own on public.profiles;
 create policy profiles_insert_own on public.profiles
   for insert to authenticated with check (id = auth.uid());
