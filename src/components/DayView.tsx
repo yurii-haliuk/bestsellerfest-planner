@@ -4,6 +4,7 @@ import { DAYS, STAGES, eventsOfDay } from '../program';
 import { useStore } from '../store';
 import type { DayId, Event } from '../types';
 import { EventCard } from './EventCard';
+import { VisibilityPicker } from './VisibilityPicker';
 
 const PX_PER_MIN = 1.6;
 const HOURS = Array.from(
@@ -27,7 +28,7 @@ export function DayView({
   setDay: (d: DayId) => void;
   onOpen: (e: Event) => void;
 }) {
-  const { profile, ratings } = useStore();
+  const { myPlan } = useStore();
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [onlyTop, setOnlyTop] = useState(false);
   const [onlyUnrated, setOnlyUnrated] = useState(false);
@@ -45,7 +46,7 @@ export function DayView({
 
   const passes = (e: Event) => {
     if (onlyTop && !e.isTop20) return false;
-    if (onlyUnrated && ratings[profile][e.id]) return false;
+    if (onlyUnrated && myPlan.ratings[e.id]) return false;
     return true;
   };
 
@@ -89,6 +90,7 @@ export function DayView({
             тільки неоцінені
           </label>
         </div>
+        <VisibilityPicker />
       </div>
 
       <div className="timeline-wrap">

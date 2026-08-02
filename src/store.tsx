@@ -8,29 +8,29 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import {
-  createRoom as apiCreateRoom,
-  getRoom,
-  parseRoomHash,
-  roomLink,
-  saveProfile,
-  setRevealedRemote,
-  syncConfigured,
-  type RoomData,
-  type RoomRef,
-} from './lib/sync';
-import type { Notes, ProfileId, Rating, Ratings } from './types';
+import { useAuth } from './auth';
+import * as api from './lib/api';
+import type {
+  GroupInfo,
+  Member,
+  Notes,
+  PlanData,
+  Rating,
+  Ratings,
+  Threshold,
+  Visibility,
+} from './types';
 
-const SCHEMA_VERSION = 1;
-const POLL_MS = 8000;
+const SCHEMA_VERSION = 2;
+const POLL_MS = 10000;
 const PUSH_DEBOUNCE_MS = 800;
 
 const K = {
-  activeProfile: 'bsf:activeProfile',
-  revealed: 'bsf:revealed',
-  ratings: (p: ProfileId) => `bsf:ratings:${p}`,
-  notes: (p: ProfileId) => `bsf:notes:${p}`,
-  room: 'bsf:room',
+  myRatings: 'bsf2:myRatings',
+  myNotes: 'bsf2:myNotes',
+  activeGroup: 'bsf2:activeGroup',
+  visibility: (g: string) => `bsf2:visibility:${g}`,
+  threshold: 'bsf2:threshold',
   schemaVersion: 'bsf:schemaVersion',
 };
 
@@ -44,97 +44,109 @@ function read<T>(key: string, fallback: T): T {
 }
 
 function write(key: string, value: unknown) {
-  // Якщо сховище недоступне (приватний режим тощо) — працюємо в пам'яті сесії.
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    /* ignore */
+    /* приватний режим тощо — працюємо в пам'яті */
   }
 }
+
+function readLegacyOrNew(): PlanData {
+  const ratings = read<Ratings | null>(K.myRatings, null);
+  if (ratings !== null) return { ratings, notes: read<Notes>(K.myNotes, {}) };
+  // Міграція з v1 (два локальні профілі): беремо план Юри як «мій».
+  const legacy = read<Ratings | null>('bsf:ratings:yura', null);
+  if (legacy !== null) return { ratings: legacy, notes: read<Notes>('bsf:notes:yura', {}) };
+  return { ratings: {}, notes: {} };
+}
+
+const planIsEmpty = (p: PlanData) =>
+  Object.keys(p.ratings).length === 0 && Object.keys(p.notes).length === 0;
+const plansEqual = (a: PlanData, b: PlanData) =>
+  JSON.stringify(a.ratings) === JSON.stringify(b.ratings) &&
+  JSON.stringify(a.notes) === JSON.stringify(b.notes);
 
 export type SyncStatus = 'off' | 'syncing' | 'ok' | 'error';
 
 export interface StoreState {
-  profile: ProfileId;
-  revealed: boolean;
-  ratings: Record<ProfileId, Ratings>;
-  notes: Record<ProfileId, Notes>;
-  setProfile: (p: ProfileId) => void;
-  setRevealed: (v: boolean) => void;
+  myPlan: PlanData;
   rate: (eventId: string, r: Rating | null) => void;
   setNote: (eventId: string, text: string) => void;
-  resetProfile: (p: ProfileId) => void;
+  resetMyPlan: () => void;
   exportState: () => string;
-  importState: (json: string) => string | null; // повертає текст помилки або null
-  // Онлайн-кімната
-  syncAvailable: boolean;
-  room: RoomRef | null;
-  roomUrl: string | null;
+  importState: (json: string) => string | null;
+
+  groups: GroupInfo[];
+  activeGroup: GroupInfo | null;
+  setActiveGroupId: (id: string | null) => void;
+  members: Member[];
+  memberPlans: Record<string, PlanData>; // плани інших учасників (без мене)
+  refreshGroups: () => Promise<void>;
+  createNewGroup: (name: string) => Promise<void>;
+  renameActiveGroup: (name: string) => Promise<void>;
+  regenerateActiveInvite: () => Promise<void>;
+  deleteActiveGroup: () => Promise<void>;
+  leaveActiveGroup: () => Promise<void>;
+  kickMember: (userId: string) => Promise<void>;
+
+  visibility: Visibility;
+  setVisibility: (v: Visibility) => void;
+  threshold: Threshold;
+  setThreshold: (t: Threshold) => void;
+
   syncStatus: SyncStatus;
   syncError: string | null;
-  createNewRoom: () => Promise<string>;
-  leaveRoom: () => void;
+
+  pendingMigration: boolean;
+  resolveMigration: (useLocal: boolean) => Promise<void>;
+  joinCode: string | null;
+  performJoin: () => Promise<string | null>;
+  dismissJoin: () => void;
 }
 
 const StoreCtx = createContext<StoreState | null>(null);
 
+function parseJoinHash(): string | null {
+  const m = location.hash.match(/#join=([0-9a-f]{12,})/i);
+  return m ? m[1] : null;
+}
+
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [profile, setProfileState] = useState<ProfileId>(() =>
-    read<ProfileId>(K.activeProfile, 'yura'),
+  const { userId } = useAuth();
+  const [myPlan, setMyPlan] = useState<PlanData>(readLegacyOrNew);
+  const [groups, setGroups] = useState<GroupInfo[]>([]);
+  const [activeGroupId, setActiveGroupIdState] = useState<string | null>(() =>
+    read<string | null>(K.activeGroup, null),
   );
-  const [revealed, setRevealedState] = useState<boolean>(() => read(K.revealed, false));
-  const [ratings, setRatings] = useState<Record<ProfileId, Ratings>>(() => ({
-    yura: read<Ratings>(K.ratings('yura'), {}),
-    dima: read<Ratings>(K.ratings('dima'), {}),
-  }));
-  const [notes, setNotes] = useState<Record<ProfileId, Notes>>(() => ({
-    yura: read<Notes>(K.notes('yura'), {}),
-    dima: read<Notes>(K.notes('dima'), {}),
-  }));
-  const [room, setRoom] = useState<RoomRef | null>(() => read<RoomRef | null>(K.room, null));
+  const [members, setMembers] = useState<Member[]>([]);
+  const [memberPlans, setMemberPlans] = useState<Record<string, PlanData>>({});
+  const [visibility, setVisibilityState] = useState<Visibility>('mine');
+  const [threshold, setThresholdState] = useState<Threshold>(() =>
+    read<Threshold>(K.threshold, 'all'),
+  );
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('off');
   const [syncError, setSyncError] = useState<string | null>(null);
+  const [serverPlanSnapshot, setServerPlanSnapshot] = useState<PlanData | null>(null);
+  const [pendingMigration, setPendingMigration] = useState(false);
+  const [joinCode, setJoinCode] = useState<string | null>(parseJoinHash);
+
   write(K.schemaVersion, SCHEMA_VERSION);
 
-  // Актуальні значення для колбеків/таймерів без переліку залежностей.
-  const ref = useRef({ profile, ratings, notes, room, revealed });
-  ref.current = { profile, ratings, notes, room, revealed };
+  const ref = useRef({ myPlan, userId, activeGroupId });
+  ref.current = { myPlan, userId, activeGroupId };
   const pushTimer = useRef<number | null>(null);
 
-  const applyProfileData = useCallback(
-    (p: ProfileId, r: Ratings, n: Notes) => {
-      setRatings((prev) => {
-        write(K.ratings(p), r);
-        return { ...prev, [p]: r };
-      });
-      setNotes((prev) => {
-        write(K.notes(p), n);
-        return { ...prev, [p]: n };
-      });
-    },
-    [],
-  );
+  const persistLocal = (plan: PlanData) => {
+    write(K.myRatings, plan.ratings);
+    write(K.myNotes, plan.notes);
+  };
 
-  /** Втягнути стан кімнати; skipProfile — профіль, який зараз редагується локально. */
-  const applyRoom = useCallback(
-    (data: RoomData, skipProfile: ProfileId | null) => {
-      setRevealedState(data.revealed);
-      write(K.revealed, data.revealed);
-      for (const p of ['yura', 'dima'] as ProfileId[]) {
-        if (p === skipProfile) continue;
-        const remote = data.profiles[p];
-        if (remote) applyProfileData(p, remote.ratings ?? {}, remote.notes ?? {});
-      }
-    },
-    [applyProfileData],
-  );
-
-  const pushOwnProfile = useCallback(async () => {
-    const { room, profile, ratings, notes } = ref.current;
-    if (!room) return;
+  const pushMyPlan = useCallback(async () => {
+    const { userId, myPlan } = ref.current;
+    if (!userId) return;
     try {
       setSyncStatus('syncing');
-      await saveProfile(room, profile, ratings[profile], notes[profile]);
+      await api.upsertMyPlan(userId, myPlan);
       setSyncStatus('ok');
       setSyncError(null);
     } catch (e: any) {
@@ -144,249 +156,343 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const schedulePush = useCallback(() => {
-    if (!ref.current.room) return;
+    if (!ref.current.userId) return;
     if (pushTimer.current) window.clearTimeout(pushTimer.current);
-    pushTimer.current = window.setTimeout(pushOwnProfile, PUSH_DEBOUNCE_MS);
-  }, [pushOwnProfile]);
+    pushTimer.current = window.setTimeout(pushMyPlan, PUSH_DEBOUNCE_MS);
+  }, [pushMyPlan]);
 
-  const pull = useCallback(async () => {
-    const { room, profile } = ref.current;
-    if (!room) return;
+  const updatePlan = useCallback(
+    (fn: (p: PlanData) => PlanData) => {
+      setMyPlan((prev) => {
+        const next = fn(prev);
+        persistLocal(next);
+        return next;
+      });
+      schedulePush();
+    },
+    [schedulePush],
+  );
+
+  const rate = useCallback(
+    (eventId: string, r: Rating | null) =>
+      updatePlan((p) => {
+        const ratings = { ...p.ratings };
+        if (r === null) delete ratings[eventId];
+        else ratings[eventId] = r;
+        return { ...p, ratings };
+      }),
+    [updatePlan],
+  );
+
+  const setNote = useCallback(
+    (eventId: string, text: string) =>
+      updatePlan((p) => {
+        const notes = { ...p.notes };
+        if (text.trim() === '') delete notes[eventId];
+        else notes[eventId] = text;
+        return { ...p, notes };
+      }),
+    [updatePlan],
+  );
+
+  const resetMyPlan = useCallback(() => {
+    const empty = { ratings: {}, notes: {} };
+    setMyPlan(empty);
+    persistLocal(empty);
+    schedulePush();
+  }, [schedulePush]);
+
+  // ── Вхід: підтягнути план з акаунта; за потреби — діалог міграції ────
+  useEffect(() => {
+    if (!userId) {
+      setGroups([]);
+      setMembers([]);
+      setMemberPlans({});
+      setSyncStatus('off');
+      setPendingMigration(false);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        setSyncStatus('syncing');
+        const server = await api.fetchMyPlan(userId);
+        if (cancelled) return;
+        const local = ref.current.myPlan;
+        if (!planIsEmpty(local) && (!server || !plansEqual(local, server))) {
+          setServerPlanSnapshot(server);
+          setPendingMigration(true); // питаємо користувача (рішення Q6)
+        } else if (server && planIsEmpty(local)) {
+          setMyPlan(server);
+          persistLocal(server);
+        }
+        await refreshGroupsInner();
+        setSyncStatus('ok');
+        setSyncError(null);
+      } catch (e: any) {
+        if (!cancelled) {
+          setSyncStatus('error');
+          setSyncError(e?.message ?? 'не вдалося завантажити акаунт');
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId]);
+
+  const resolveMigration = useCallback(
+    async (useLocal: boolean) => {
+      setPendingMigration(false);
+      if (useLocal) {
+        await pushMyPlan();
+      } else {
+        const server = serverPlanSnapshot ?? { ratings: {}, notes: {} };
+        setMyPlan(server);
+        persistLocal(server);
+      }
+      setServerPlanSnapshot(null);
+    },
+    [pushMyPlan, serverPlanSnapshot],
+  );
+
+  // ── Групи ──────────────────────────────────────────────────────────────
+  const refreshGroupsInner = async () => {
+    const gs = await api.fetchMyGroups();
+    setGroups(gs);
+    const current = ref.current.activeGroupId;
+    if (current && !gs.some((g) => g.id === current)) {
+      setActiveGroupIdState(gs[0]?.id ?? null);
+      write(K.activeGroup, gs[0]?.id ?? null);
+    } else if (!current && gs.length > 0) {
+      setActiveGroupIdState(gs[0].id);
+      write(K.activeGroup, gs[0].id);
+    }
+  };
+
+  const refreshGroups = useCallback(async () => {
+    await refreshGroupsInner();
+  }, []);
+
+  const setActiveGroupId = useCallback((id: string | null) => {
+    setActiveGroupIdState(id);
+    write(K.activeGroup, id);
+    setMembers([]);
+    setMemberPlans({});
+  }, []);
+
+  const activeGroup = useMemo(
+    () => groups.find((g) => g.id === activeGroupId) ?? null,
+    [groups, activeGroupId],
+  );
+
+  // Видимість оцінок — на кожну групу окремо, типово «тільки свої».
+  useEffect(() => {
+    setVisibilityState(activeGroupId ? read<Visibility>(K.visibility(activeGroupId), 'mine') : 'mine');
+  }, [activeGroupId]);
+
+  const setVisibility = useCallback(
+    (v: Visibility) => {
+      setVisibilityState(v);
+      if (ref.current.activeGroupId) write(K.visibility(ref.current.activeGroupId), v);
+    },
+    [],
+  );
+
+  const setThreshold = useCallback((t: Threshold) => {
+    setThresholdState(t);
+    write(K.threshold, t);
+  }, []);
+
+  // ── Поллінг складу групи і планів учасників ───────────────────────────
+  const pullGroup = useCallback(async () => {
+    const { userId, activeGroupId } = ref.current;
+    if (!userId || !activeGroupId) return;
     try {
-      const data = await getRoom(room);
-      applyRoom(data, profile);
+      const rows = await api.fetchMembers(activeGroupId);
+      const g = await api.fetchMyGroups();
+      setGroups(g);
+      const owner = g.find((x) => x.id === activeGroupId)?.ownerId;
+      setMembers(
+        rows.map((r) => ({
+          id: r.userId,
+          name: r.name,
+          isOwner: r.userId === owner,
+          isMe: r.userId === userId,
+        })),
+      );
+      const otherIds = rows.map((r) => r.userId).filter((id) => id !== userId);
+      setMemberPlans(await api.fetchPlans(otherIds));
       setSyncStatus('ok');
       setSyncError(null);
     } catch (e: any) {
       setSyncStatus('error');
-      setSyncError(e?.message ?? 'кімната недоступна');
+      setSyncError(e?.message ?? 'група недоступна');
     }
-  }, [applyRoom]);
-
-  const joinRoom = useCallback(
-    async (target: RoomRef) => {
-      setSyncStatus('syncing');
-      const data = await getRoom(target); // кидає, якщо код хибний
-      setRoom(target);
-      write(K.room, target);
-      // Сервер — джерело правди для всіх профілів, які там уже є;
-      // свій профіль, якщо на сервері порожньо, а локально є оцінки — заливаємо.
-      applyRoom(data, null);
-      const { profile, ratings, notes } = ref.current;
-      if (!data.profiles[profile] && Object.keys(ratings[profile]).length > 0) {
-        await saveProfile(target, profile, ratings[profile], notes[profile]);
-      }
-      setSyncStatus('ok');
-      setSyncError(null);
-    },
-    [applyRoom],
-  );
-
-  // Старт: кімната з URL-хеша (пріоритет) або збережена раніше.
-  useEffect(() => {
-    if (!syncConfigured()) return;
-    const fromHash = parseRoomHash(location.hash);
-    const target = fromHash ?? room;
-    if (!target) return;
-    joinRoom(target).catch((e) => {
-      setSyncStatus('error');
-      setSyncError(e?.message ?? 'не вдалося приєднатися до кімнати');
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Періодичне опитування + оновлення при поверненні на вкладку.
   useEffect(() => {
-    if (!room) {
-      setSyncStatus('off');
-      return;
-    }
-    const t = window.setInterval(pull, POLL_MS);
+    if (!userId || !activeGroupId) return;
+    pullGroup();
+    const t = window.setInterval(pullGroup, POLL_MS);
     const onVisible = () => {
-      if (document.visibilityState === 'visible') pull();
+      if (document.visibilityState === 'visible') pullGroup();
     };
     document.addEventListener('visibilitychange', onVisible);
     return () => {
       window.clearInterval(t);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [room, pull]);
+  }, [userId, activeGroupId, pullGroup]);
 
-  const setProfile = useCallback(
-    (p: ProfileId) => {
-      setProfileState(p);
-      write(K.activeProfile, p);
-      // Новий активний профіль міг редагуватися з іншого пристрою — підтягуємо сервер.
-      const { room } = ref.current;
-      if (room)
-        getRoom(room)
-          .then((data) => {
-            const remote = data.profiles[p];
-            if (remote) applyProfileData(p, remote.ratings ?? {}, remote.notes ?? {});
-          })
-          .catch(() => {});
+  const createNewGroup = useCallback(
+    async (name: string) => {
+      const { id } = await api.createGroup(name);
+      await refreshGroupsInner();
+      setActiveGroupId(id);
     },
-    [applyProfileData],
+    [setActiveGroupId],
   );
 
-  const setRevealed = useCallback((v: boolean) => {
-    setRevealedState(v);
-    write(K.revealed, v);
-    const { room } = ref.current;
-    if (room)
-      setRevealedRemote(room, v).catch((e) => {
-        setSyncStatus('error');
-        setSyncError(e?.message ?? 'помилка синхронізації');
-      });
+  const renameActiveGroup = useCallback(async (name: string) => {
+    if (!ref.current.activeGroupId) return;
+    await api.renameGroup(ref.current.activeGroupId, name);
+    await refreshGroupsInner();
   }, []);
 
-  const rate = useCallback(
-    (eventId: string, r: Rating | null) => {
-      setRatings((prev) => {
-        const mine = { ...prev[profile] };
-        if (r === null) delete mine[eventId];
-        else mine[eventId] = r;
-        write(K.ratings(profile), mine);
-        return { ...prev, [profile]: mine };
-      });
-      schedulePush();
-    },
-    [profile, schedulePush],
-  );
-
-  const setNote = useCallback(
-    (eventId: string, text: string) => {
-      setNotes((prev) => {
-        const mine = { ...prev[profile] };
-        if (text.trim() === '') delete mine[eventId];
-        else mine[eventId] = text;
-        write(K.notes(profile), mine);
-        return { ...prev, [profile]: mine };
-      });
-      schedulePush();
-    },
-    [profile, schedulePush],
-  );
-
-  const resetProfile = useCallback(
-    (p: ProfileId) => {
-      setRatings((prev) => {
-        write(K.ratings(p), {});
-        return { ...prev, [p]: {} };
-      });
-      setNotes((prev) => {
-        write(K.notes(p), {});
-        return { ...prev, [p]: {} };
-      });
-      const { room } = ref.current;
-      if (room) saveProfile(room, p, {}, {}).catch(() => {});
-    },
-    [],
-  );
-
-  const createNewRoom = useCallback(async (): Promise<string> => {
-    setSyncStatus('syncing');
-    const newRoom = await apiCreateRoom();
-    setRoom(newRoom);
-    write(K.room, newRoom);
-    const { ratings, notes, revealed } = ref.current;
-    await Promise.all([
-      saveProfile(newRoom, 'yura', ratings.yura, notes.yura),
-      saveProfile(newRoom, 'dima', ratings.dima, notes.dima),
-      setRevealedRemote(newRoom, revealed),
-    ]);
-    setSyncStatus('ok');
-    setSyncError(null);
-    const url = roomLink(newRoom);
-    history.replaceState(null, '', url);
-    return url;
+  const regenerateActiveInvite = useCallback(async () => {
+    if (!ref.current.activeGroupId) return;
+    await api.regenerateInvite(ref.current.activeGroupId);
+    await refreshGroupsInner();
   }, []);
 
-  const leaveRoom = useCallback(() => {
-    setRoom(null);
-    write(K.room, null);
-    setSyncStatus('off');
-    setSyncError(null);
+  const deleteActiveGroup = useCallback(async () => {
+    if (!ref.current.activeGroupId) return;
+    await api.deleteGroup(ref.current.activeGroupId);
+    setActiveGroupId(null);
+    await refreshGroupsInner();
+  }, [setActiveGroupId]);
+
+  const leaveActiveGroup = useCallback(async () => {
+    const { activeGroupId, userId } = ref.current;
+    if (!activeGroupId || !userId) return;
+    await api.removeMember(activeGroupId, userId);
+    setActiveGroupId(null);
+    await refreshGroupsInner();
+  }, [setActiveGroupId]);
+
+  const kickMember = useCallback(
+    async (memberId: string) => {
+      if (!ref.current.activeGroupId) return;
+      await api.removeMember(ref.current.activeGroupId, memberId);
+      await pullGroup();
+    },
+    [pullGroup],
+  );
+
+  // ── Приєднання за інвайт-лінком ───────────────────────────────────────
+  const performJoin = useCallback(async (): Promise<string | null> => {
+    if (!joinCode) return null;
+    try {
+      const { id } = await api.joinGroup(joinCode);
+      setJoinCode(null);
+      history.replaceState(null, '', location.pathname + location.search);
+      await refreshGroupsInner();
+      setActiveGroupId(id);
+      return null;
+    } catch (e: any) {
+      const msg: string = e?.message ?? '';
+      if (msg.includes('full')) return 'Група вже повна (максимум 5 осіб).';
+      if (msg.includes('not found')) return 'Запрошення недійсне або вже скасоване.';
+      return msg || 'Не вдалося приєднатися.';
+    }
+  }, [joinCode, setActiveGroupId]);
+
+  const dismissJoin = useCallback(() => {
+    setJoinCode(null);
     history.replaceState(null, '', location.pathname + location.search);
   }, []);
 
-  const exportState = useCallback(() => {
-    return JSON.stringify(
-      {
-        schemaVersion: SCHEMA_VERSION,
-        exportedAt: new Date().toISOString(),
-        activeProfile: profile,
-        revealed,
-        ratings,
-        notes,
-      },
-      null,
-      2,
-    );
-  }, [profile, revealed, ratings, notes]);
+  // ── Експорт / імпорт ──────────────────────────────────────────────────
+  const exportState = useCallback(
+    () =>
+      JSON.stringify(
+        {
+          schemaVersion: SCHEMA_VERSION,
+          exportedAt: new Date().toISOString(),
+          ratings: myPlan.ratings,
+          notes: myPlan.notes,
+        },
+        null,
+        2,
+      ),
+    [myPlan],
+  );
 
-  const importState = useCallback((json: string): string | null => {
-    let data: any;
-    try {
-      data = JSON.parse(json);
-    } catch {
-      return 'Файл не є валідним JSON.';
-    }
-    if (typeof data !== 'object' || data === null || !data.ratings)
-      return 'У файлі немає поля ratings — це не експорт планувальника.';
-    const r: Record<ProfileId, Ratings> = {
-      yura: data.ratings.yura ?? {},
-      dima: data.ratings.dima ?? {},
-    };
-    const nt: Record<ProfileId, Notes> = {
-      yura: data.notes?.yura ?? {},
-      dima: data.notes?.dima ?? {},
-    };
-    setRatings(r);
-    setNotes(nt);
-    write(K.ratings('yura'), r.yura);
-    write(K.ratings('dima'), r.dima);
-    write(K.notes('yura'), nt.yura);
-    write(K.notes('dima'), nt.dima);
-    if (data.activeProfile === 'yura' || data.activeProfile === 'dima') {
-      setProfileState(data.activeProfile);
-      write(K.activeProfile, data.activeProfile);
-    }
-    if (typeof data.revealed === 'boolean') {
-      setRevealedState(data.revealed);
-      write(K.revealed, data.revealed);
-    }
-    // В кімнаті імпорт заливає обидва профілі на сервер.
-    const { room } = ref.current;
-    if (room) {
-      saveProfile(room, 'yura', r.yura, nt.yura).catch(() => {});
-      saveProfile(room, 'dima', r.dima, nt.dima).catch(() => {});
-    }
-    return null;
-  }, []);
+  const importState = useCallback(
+    (json: string): string | null => {
+      let data: any;
+      try {
+        data = JSON.parse(json);
+      } catch {
+        return 'Файл не є валідним JSON.';
+      }
+      // v2 (мій план) або v1 (два профілі — беремо yura)
+      const ratings: Ratings | undefined = data.ratings?.yura ?? data.ratings;
+      const notes: Notes = data.notes?.yura ?? data.notes ?? {};
+      if (!ratings || typeof ratings !== 'object')
+        return 'У файлі немає оцінок — це не експорт планувальника.';
+      const plan = { ratings, notes };
+      setMyPlan(plan);
+      persistLocal(plan);
+      schedulePush();
+      return null;
+    },
+    [schedulePush],
+  );
 
   const value = useMemo<StoreState>(
     () => ({
-      profile,
-      revealed,
-      ratings,
-      notes,
-      setProfile,
-      setRevealed,
+      myPlan,
       rate,
       setNote,
-      resetProfile,
+      resetMyPlan,
       exportState,
       importState,
-      syncAvailable: syncConfigured(),
-      room,
-      roomUrl: room ? roomLink(room) : null,
+      groups,
+      activeGroup,
+      setActiveGroupId,
+      members,
+      memberPlans,
+      refreshGroups,
+      createNewGroup,
+      renameActiveGroup,
+      regenerateActiveInvite,
+      deleteActiveGroup,
+      leaveActiveGroup,
+      kickMember,
+      visibility,
+      setVisibility,
+      threshold,
+      setThreshold,
       syncStatus,
       syncError,
-      createNewRoom,
-      leaveRoom,
+      pendingMigration,
+      resolveMigration,
+      joinCode,
+      performJoin,
+      dismissJoin,
     }),
-    [profile, revealed, ratings, notes, setProfile, setRevealed, rate, setNote, resetProfile, exportState, importState, room, syncStatus, syncError, createNewRoom, leaveRoom],
+    [
+      myPlan, rate, setNote, resetMyPlan, exportState, importState,
+      groups, activeGroup, setActiveGroupId, members, memberPlans,
+      refreshGroups, createNewGroup, renameActiveGroup, regenerateActiveInvite,
+      deleteActiveGroup, leaveActiveGroup, kickMember,
+      visibility, setVisibility, threshold, setThreshold,
+      syncStatus, syncError, pendingMigration, resolveMigration,
+      joinCode, performJoin, dismissJoin,
+    ],
   );
 
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;

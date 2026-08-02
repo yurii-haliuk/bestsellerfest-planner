@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { agreement, findOverlaps } from '../lib/schedule';
+import { isDisputed, passesThreshold, THRESHOLD_LABEL, wanters, type MemberPlan } from '../lib/group';
+import { findOverlaps } from '../lib/schedule';
 import { DAYS, RATABLE_EVENTS, STAGE_BY_ID } from '../program';
 import { useStore } from '../store';
 import { useTop20 } from '../top20';
@@ -17,11 +18,13 @@ function PrintEvent({
   opts,
   overlapWith,
   note,
+  extra,
 }: {
   e: Event;
   opts: Options;
   overlapWith?: Event[];
   note?: string;
+  extra?: string;
 }) {
   const { bySlug } = useTop20();
   const author = e.authorSlugs.map((s) => bySlug.get(s)).find(Boolean);
@@ -45,6 +48,7 @@ function PrintEvent({
         {opts.descriptions && e.description && (
           <div className="p-event__detail">{e.description}</div>
         )}
+        {extra && <div className="p-event__detail">{extra}</div>}
         {note && <div className="p-event__note">✎ {note}</div>}
         {overlapWith && overlapWith.length > 0 && (
           <div className="p-event__overlap">
@@ -61,15 +65,15 @@ function PlanSection({
   events,
   opts,
   markOverlaps,
-  annotate,
   notes,
+  extraFor,
 }: {
   title: string;
   events: Event[];
   opts: Options;
   markOverlaps: boolean;
-  annotate?: (e: Event) => string | undefined;
   notes?: Record<string, string>;
+  extraFor?: (e: Event) => string | undefined;
 }) {
   const ids = new Set(events.map((e) => e.id));
   const overlapMap = useMemo(() => {
@@ -80,6 +84,7 @@ function PlanSection({
       m.set(b.id, [...(m.get(b.id) ?? []), a]);
     }
     return m;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [events, markOverlaps]);
 
   return (
@@ -101,7 +106,8 @@ function PlanSection({
                 e={e}
                 opts={opts}
                 overlapWith={overlapMap.get(e.id)}
-                note={annotate ? annotate(e) : notes?.[e.id]}
+                note={notes?.[e.id]}
+                extra={extraFor ? extraFor(e) : undefined}
               />
             ))}
           </section>
@@ -112,100 +118,164 @@ function PlanSection({
 }
 
 export function ExportView() {
-  const { ratings, revealed, notes } = useStore();
-  const [joint, setJoint] = useState(true);
-  const [planYura, setPlanYura] = useState(false);
-  const [planDima, setPlanDima] = useState(false);
-  const [disputes, setDisputes] = useState(true);
+  const { myPlan, members, memberPlans, activeGroup, threshold } = useStore();
+  const isGroup = !!activeGroup && members.length > 1;
+
+  const [mine, setMine] = useState(true);
+  const [common, setCommon] = useState(isGroup);
+  const [perMember, setPerMember] = useState(false);
+  const [disputes, setDisputes] = useState(isGroup);
   const [full, setFull] = useState(false);
   const [photos, setPhotos] = useState(true);
   const [descriptions, setDescriptions] = useState(true);
   const opts: Options = { photos, descriptions };
 
-  const w = (r: Rating | null | undefined) => (r ? RATING_WEIGHT[r] : -1);
-  const yesPlus = (p: 'yura' | 'dima') =>
-    RATABLE_EVENTS.filter((e) => w(ratings[p][e.id]) >= 2);
-  const jointEvents = useMemo(
-    () => RATABLE_EVENTS.filter((e) => w(ratings.yura[e.id]) >= 2 && w(ratings.dima[e.id]) >= 2),
-    [ratings],
-  );
-  const disputeEvents = useMemo(
+  const allPlans: MemberPlan[] = useMemo(() => {
+    const meP: MemberPlan = { id: 'me', plan: myPlan };
+    if (!isGroup) return [meP];
+    return [
+      meP,
+      ...members
+        .filter((m) => !m.isMe)
+        .map((m) => ({ id: m.id, plan: memberPlans[m.id] ?? { ratings: {}, notes: {} } })),
+    ];
+  }, [myPlan, members, memberPlans, isGroup]);
+
+  const nameOf = (planId: string) =>
+    planId === 'me' ? 'Я' : members.find((m) => m.id === planId)?.name ?? '?';
+
+  const yesPlus = (ratings: Record<string, Rating>) =>
+    RATABLE_EVENTS.filter((e) => {
+      const r = ratings[e.id];
+      return r && RATING_WEIGHT[r] >= 2;
+    });
+
+  const myEvents = useMemo(() => yesPlus(myPlan.ratings), [myPlan]);
+  const commonEvents = useMemo(
     () =>
-      RATABLE_EVENTS.filter((e) => {
-        const ag = agreement(ratings.yura[e.id] ?? null, ratings.dima[e.id] ?? null);
-        return ag === 'soft' || ag === 'conflict';
-      }),
-    [ratings],
+      RATABLE_EVENTS.filter((e) =>
+        passesThreshold(wanters(e.id, allPlans).length, allPlans.length, threshold),
+      ),
+    [allPlans, threshold],
   );
-  const ratedAny = useMemo(
-    () => RATABLE_EVENTS.filter((e) => ratings.yura[e.id] || ratings.dima[e.id]),
-    [ratings],
+  const disputedEvents = useMemo(
+    () => RATABLE_EVENTS.filter((e) => isDisputed(e.id, allPlans)),
+    [allPlans],
+  );
+  const ratedByMe = useMemo(
+    () => RATABLE_EVENTS.filter((e) => myPlan.ratings[e.id]),
+    [myPlan],
   );
 
-  const marks = (e: Event) => {
-    const y = ratings.yura[e.id];
-    const d = ratings.dima[e.id];
-    return `Юра: ${y ? RATING_LABEL[y] : '—'} · Діма: ${d ? RATING_LABEL[d] : '—'}`;
-  };
+  const otherMembers = members.filter((m) => !m.isMe);
 
   return (
     <div className="export">
       <div className="export__controls no-print">
         <h3>Що друкуємо?</h3>
-        {!revealed && (
-          <p className="export__hint">
-            Оцінки зараз у сліпому режимі — спільні секції все одно використовують оцінки обох.
-          </p>
+        <label>
+          <input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} />
+          Мій план («Так+») — {myEvents.length}
+        </label>
+        {isGroup && (
+          <>
+            <label>
+              <input type="checkbox" checked={common} onChange={(e) => setCommon(e.target.checked)} />
+              Спільний план групи ({THRESHOLD_LABEL[threshold].toLowerCase()}) — {commonEvents.length}
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={perMember}
+                onChange={(e) => setPerMember(e.target.checked)}
+              />
+              План кожного учасника окремо
+            </label>
+            <label>
+              <input type="checkbox" checked={disputes} onChange={(e) => setDisputes(e.target.checked)} />
+              Спірні місця — {disputedEvents.length}
+            </label>
+          </>
         )}
-        <label><input type="checkbox" checked={joint} onChange={(e) => setJoint(e.target.checked)} /> Спільний план (обидва «Так+») — {jointEvents.length} подій</label>
-        <label><input type="checkbox" checked={planYura} onChange={(e) => setPlanYura(e.target.checked)} /> Окремо план Юри — {yesPlus('yura').length}</label>
-        <label><input type="checkbox" checked={planDima} onChange={(e) => setPlanDima(e.target.checked)} /> Окремо план Діми — {yesPlus('dima').length}</label>
-        <label><input type="checkbox" checked={disputes} onChange={(e) => setDisputes(e.target.checked)} /> Спірні місця та накладки — {disputeEvents.length}</label>
-        <label><input type="checkbox" checked={full} onChange={(e) => setFull(e.target.checked)} /> Весь розклад із позначками — {ratedAny.length}</label>
+        <label>
+          <input type="checkbox" checked={full} onChange={(e) => setFull(e.target.checked)} />
+          Весь розклад із моїми позначками — {ratedByMe.length}
+        </label>
         <hr />
-        <label><input type="checkbox" checked={photos} onChange={(e) => setPhotos(e.target.checked)} /> Включити фото</label>
-        <label><input type="checkbox" checked={descriptions} onChange={(e) => setDescriptions(e.target.checked)} /> Включити описи подій</label>
+        <label>
+          <input type="checkbox" checked={photos} onChange={(e) => setPhotos(e.target.checked)} />
+          Включити фото
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={descriptions}
+            onChange={(e) => setDescriptions(e.target.checked)}
+          />
+          Включити описи подій
+        </label>
         <button className="btn btn--primary" onClick={() => window.print()}>
           Друк / Зберегти як PDF
         </button>
         <p className="export__hint">
           Формат сторінки — 100×177 мм (під екран телефона). У діалозі друку виберіть
-          «Зберегти як PDF» і вимкніть верхні/нижні колонтитули.
+          «Зберегти як PDF» і вимкніть колонтитули.
         </p>
       </div>
 
       <div className="print-root">
-        {joint && (
+        {mine && (
+          <PlanSection title="Мій план" events={myEvents} opts={opts} markOverlaps notes={myPlan.notes} />
+        )}
+        {isGroup && common && (
           <PlanSection
-            title="Спільний план"
-            events={jointEvents}
+            title={`Спільний план · ${THRESHOLD_LABEL[threshold]}`}
+            events={commonEvents}
             opts={opts}
             markOverlaps
-            notes={{ ...notes.dima, ...notes.yura }}
+            notes={myPlan.notes}
+            extraFor={(e) => `Хочуть: ${wanters(e.id, allPlans).map(nameOf).join(', ')}`}
           />
         )}
-        {planYura && (
-          <PlanSection title="План Юри" events={yesPlus('yura')} opts={opts} markOverlaps notes={notes.yura} />
-        )}
-        {planDima && (
-          <PlanSection title="План Діми" events={yesPlus('dima')} opts={opts} markOverlaps notes={notes.dima} />
-        )}
-        {disputes && (
+        {isGroup &&
+          perMember &&
+          otherMembers.map((m) => (
+            <PlanSection
+              key={m.id}
+              title={`План: ${m.name}`}
+              events={yesPlus(memberPlans[m.id]?.ratings ?? {})}
+              opts={opts}
+              markOverlaps
+              notes={memberPlans[m.id]?.notes}
+            />
+          ))}
+        {isGroup && disputes && (
           <PlanSection
             title="Спірні місця"
-            events={disputeEvents}
+            events={disputedEvents}
             opts={opts}
             markOverlaps={false}
-            annotate={marks}
+            extraFor={(e) =>
+              allPlans
+                .map((p) => {
+                  const r = p.plan.ratings[e.id];
+                  return `${nameOf(p.id)}: ${r ? RATING_LABEL[r] : '—'}`;
+                })
+                .join(' · ')
+            }
           />
         )}
         {full && (
           <PlanSection
-            title="Весь розклад із позначками"
-            events={ratedAny}
+            title="Весь розклад із моїми позначками"
+            events={ratedByMe}
             opts={opts}
             markOverlaps={false}
-            annotate={marks}
+            notes={myPlan.notes}
+            extraFor={(e) => {
+              const r = myPlan.ratings[e.id];
+              return r ? `Моя оцінка: ${RATING_LABEL[r]}` : undefined;
+            }}
           />
         )}
       </div>

@@ -2,15 +2,16 @@ import { dayLabel, STAGE_BY_ID } from '../program';
 import { useStore } from '../store';
 import { useTop20 } from '../top20';
 import type { Event } from '../types';
-import { PROFILE_LABEL, RATING_LABEL } from '../types';
+import { RATING_LABEL } from '../types';
 import { AuthorPhoto } from './AuthorPhoto';
-import { Badges } from './EventCard';
+import { Badges, useVisibleOthers } from './EventCard';
 import { RatingButtons } from './RatingButtons';
 
 export function SidePanel({ e, onClose }: { e: Event; onClose: () => void }) {
-  const { profile, ratings, notes, rate, setNote, revealed } = useStore();
+  const { myPlan, rate, setNote, memberPlans } = useStore();
   const { bySlug } = useTop20();
-  const my = ratings[profile][e.id] ?? null;
+  const visibleOthers = useVisibleOthers();
+  const my = myPlan.ratings[e.id] ?? null;
   const stage = STAGE_BY_ID.get(e.stageId);
   const authors = e.authorSlugs.map((s) => bySlug.get(s)).filter(Boolean);
 
@@ -61,18 +62,18 @@ export function SidePanel({ e, onClose }: { e: Event; onClose: () => void }) {
 
       {!e.isBlock && (
         <div className="side-panel__rating">
-          <div className="side-panel__label">Оцінка ({PROFILE_LABEL[profile]}):</div>
+          <div className="side-panel__label">Моя оцінка:</div>
           <RatingButtons value={my} onChange={(r) => rate(e.id, r)} size="lg" />
         </div>
       )}
 
-      {revealed && !e.isBlock && (
+      {!e.isBlock && visibleOthers.length > 0 && (
         <div className="side-panel__both">
-          {(['yura', 'dima'] as const).map((p) => {
-            const r = ratings[p][e.id] ?? null;
+          {visibleOthers.map((m) => {
+            const r = memberPlans[m.id]?.ratings[e.id] ?? null;
             return (
-              <div key={p} className={`who-line who-line--${r ?? 'none'}`}>
-                <strong>{PROFILE_LABEL[p]}:</strong> {r ? RATING_LABEL[r] : 'не оцінено'}
+              <div key={m.id} className={`who-line who-line--${r ?? 'none'}`}>
+                <strong>{m.name}:</strong> {r ? RATING_LABEL[r] : 'не оцінено'}
               </div>
             );
           })}
@@ -81,9 +82,9 @@ export function SidePanel({ e, onClose }: { e: Event; onClose: () => void }) {
 
       {!e.isBlock && (
         <div className="side-panel__note">
-          <div className="side-panel__label">Нотатка ({PROFILE_LABEL[profile]}):</div>
+          <div className="side-panel__label">Моя нотатка:</div>
           <textarea
-            value={notes[profile][e.id] ?? ''}
+            value={myPlan.notes[e.id] ?? ''}
             onChange={(ev) => setNote(e.id, ev.target.value)}
             placeholder="Чому цікаво, що спитати, яку книжку взяти на підпис…"
             rows={4}

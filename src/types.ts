@@ -1,5 +1,4 @@
 export type Rating = 'must' | 'yes' | 'maybe' | 'no';
-export type ProfileId = 'yura' | 'dima';
 export type DayId = 'd1' | 'd2' | 'd3';
 
 export interface Day {
@@ -60,7 +59,30 @@ export interface Top20Author {
 export type Ratings = Record<string, Rating>;
 export type Notes = Record<string, string>;
 
-export type Agreement = 'agreed' | 'soft' | 'conflict' | 'pending';
+export interface PlanData {
+  ratings: Ratings;
+  notes: Notes;
+}
+
+export interface GroupInfo {
+  id: string;
+  name: string;
+  ownerId: string;
+  inviteCode: string;
+}
+
+export interface Member {
+  id: string;
+  name: string;
+  isOwner: boolean;
+  isMe: boolean;
+}
+
+/** Поріг «спільної події» групи. */
+export type Threshold = 'all' | 'majority' | 'two' | 'any';
+
+/** Кого показувати поруч зі своїми оцінками. */
+export type Visibility = 'mine' | 'all' | string[];
 
 export const RATING_WEIGHT: Record<Rating, number> = { must: 3, yes: 2, maybe: 1, no: 0 };
 export const RATING_LABEL: Record<Rating, string> = {
@@ -69,4 +91,3 @@ export const RATING_LABEL: Record<Rating, string> = {
   maybe: 'Може',
   no: 'Ні',
 };
-export const PROFILE_LABEL: Record<ProfileId, string> = { yura: 'Юра', dima: 'Діма' };

@@ -1,12 +1,4 @@
-import type {
-  Agreement,
-  Event,
-  ProgramData,
-  Rating,
-  RawEvent,
-  Stage,
-} from '../types';
-import { RATING_WEIGHT } from '../types';
+import type { Event, ProgramData, RawEvent, Stage } from '../types';
 
 export const DAY_START_MIN = 10 * 60; // 10:00
 export const DAY_END_MIN = 22 * 60; // 22:00
@@ -85,17 +77,6 @@ export function isRatable(e: Event | RawEvent): boolean {
   return !e.isBlock;
 }
 
-/** Розбіжність між двома оцінками однієї події. */
-export function agreement(a: Rating | null, b: Rating | null): Agreement {
-  if (!a || !b) return 'pending';
-  const wa = RATING_WEIGHT[a];
-  const wb = RATING_WEIGHT[b];
-  if (wa >= 2 && wb >= 2) return 'agreed';
-  if (wa === wb) return 'agreed';
-  if (Math.abs(wa - wb) === 1) return 'soft';
-  return 'conflict';
-}
-
 export interface Overlap {
   a: Event;
   b: Event;
@@ -119,10 +100,4 @@ export function findOverlaps(events: Event[], ids: Set<string>): Overlap[] {
     }
   }
   return res;
-}
-
-/** Наступна оцінка по циклу: null → must → yes → maybe → no → null. */
-export function cycleRating(r: Rating | null): Rating | null {
-  const order: (Rating | null)[] = [null, 'must', 'yes', 'maybe', 'no'];
-  return order[(order.indexOf(r) + 1) % order.length];
 }

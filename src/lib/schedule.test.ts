@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agreement, computeSchedule, findOverlaps, toMin, toTime } from './schedule';
+import { computeSchedule, findOverlaps, toMin, toTime } from './schedule';
 import type { RawEvent, Stage } from '../types';
 
 const stages: Stage[] = [
@@ -105,30 +105,6 @@ describe('computeSchedule — правило 2.4', () => {
       stages,
     );
     expect(evs.find((e) => e.id === 'a')!.durationMin).toBe(60);
-  });
-});
-
-describe('agreement — розбіжності', () => {
-  it('pending, коли хтось не оцінив', () => {
-    expect(agreement('must', null)).toBe('pending');
-    expect(agreement(null, null)).toBe('pending');
-  });
-  it('agreed: обидва must/yes', () => {
-    expect(agreement('must', 'yes')).toBe('agreed');
-    expect(agreement('yes', 'yes')).toBe('agreed');
-  });
-  it('agreed: однакові оцінки будь-якого рівня', () => {
-    expect(agreement('maybe', 'maybe')).toBe('agreed');
-    expect(agreement('no', 'no')).toBe('agreed');
-  });
-  it('soft: різниця в один щабель', () => {
-    expect(agreement('yes', 'maybe')).toBe('soft');
-    expect(agreement('maybe', 'no')).toBe('soft');
-  });
-  it('conflict: різниця два і більше щаблів', () => {
-    expect(agreement('must', 'no')).toBe('conflict');
-    expect(agreement('must', 'maybe')).toBe('conflict');
-    expect(agreement('yes', 'no')).toBe('conflict');
   });
 });
 

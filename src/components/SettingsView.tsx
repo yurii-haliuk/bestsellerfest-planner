@@ -1,35 +1,22 @@
 import { useRef, useState } from 'react';
+import { useAuth } from '../auth';
 import { RATABLE_TOTAL } from '../program';
 import { useStore } from '../store';
 import { useTop20 } from '../top20';
-import { PROFILE_LABEL } from '../types';
 import { AuthorPhoto } from './AuthorPhoto';
 
-export function SettingsView() {
-  const {
-    revealed, setRevealed, resetProfile, exportState, importState, ratings,
-    syncAvailable, room, roomUrl, syncStatus, syncError, createNewRoom, leaveRoom,
-  } = useStore();
+export function SettingsView({ onNeedAuth }: { onNeedAuth: () => void }) {
+  const auth = useAuth();
+  const { myPlan, resetMyPlan, exportState, importState, syncStatus } = useStore();
   const { authors, photoStatus } = useTop20();
   const fileRef = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState<string | null>(null);
-  const [roomMsg, setRoomMsg] = useState<string | null>(null);
-
-  const copyRoomLink = async () => {
-    if (!roomUrl) return;
-    try {
-      await navigator.clipboard.writeText(roomUrl);
-      setRoomMsg('Посилання скопійовано — надішліть його напарнику або збережіть собі.');
-    } catch {
-      setRoomMsg('Не вдалося скопіювати автоматично — виділіть лінк вручну.');
-    }
-  };
+  const [nameDraft, setNameDraft] = useState<string | null>(null);
+  const [pwDraft, setPwDraft] = useState('');
 
   const download = async () => {
     const filename = `bestsellerfest-plan-${new Date().toISOString().slice(0, 10)}.json`;
     const json = exportState();
-    // В онлайн-версії (Artifact) прямі завантаження заблоковані —
-    // йдемо через window.claude.downloads, якщо він є.
     const claudeDownloads = (window as any).claude?.downloads;
     if (claudeDownloads) {
       try {
@@ -52,95 +39,102 @@ export function SettingsView() {
   const onImportFile = async (f: File | undefined) => {
     if (!f) return;
     const err = importState(await f.text());
-    setMsg(err ?? 'Імпортовано. Оцінки та нотатки замінено даними з файлу.');
+    setMsg(err ?? 'Імпортовано. Ваш план замінено даними з файлу.');
   };
 
   const found = authors.filter((a) => photoStatus.get(a.slug)).length;
 
   return (
     <div className="settings">
-      {syncAvailable && (
-        <section>
-          <h3>
-            Онлайн-кімната{' '}
-            {room && (
-              <span className={`sync-badge sync-badge--${syncStatus}`}>
-                {syncStatus === 'ok' ? 'синхронізовано' : syncStatus === 'syncing' ? 'синхронізація…' : 'помилка'}
-              </span>
-            )}
-          </h3>
-          {!room ? (
-            <>
-              <p>
-                Кімната зберігає оцінки обох онлайн і синхронізує їх між пристроями.
-                Доступ відновлюється секретним посиланням — збережіть його. Реєстрація не потрібна.
-              </p>
-              <button
-                className="btn btn--primary"
-                onClick={() =>
-                  createNewRoom()
-                    .then(() => setRoomMsg('Кімнату створено. Скопіюйте посилання нижче.'))
-                    .catch((e) => setRoomMsg(`Не вдалося створити кімнату: ${e?.message}`))
-                }
-              >
-                Створити кімнату
-              </button>
-            </>
-          ) : (
-            <>
-              <p>
-                Ваше секретне посилання (це і запрошення для напарника, і ключ відновлення
-                доступу з будь-якого пристрою — нікому стороннім його не показуйте):
-              </p>
-              <p className="room-link">
-                <code>{roomUrl}</code>
-              </p>
-              <div className="settings__row">
-                <button className="btn" onClick={copyRoomLink}>Скопіювати посилання</button>
-                <button
-                  className="btn btn--danger"
-                  onClick={() => {
-                    if (confirm('Від’єднатися від кімнати? Дані залишаться і на сервері, і локально; повернутися можна за посиланням.'))
-                      leaveRoom();
-                  }}
-                >
-                  Від&rsquo;єднатися
-                </button>
-              </div>
-              {syncError && <p className="settings__msg">Помилка: {syncError}</p>}
-            </>
-          )}
-          {roomMsg && <p className="settings__msg">{roomMsg}</p>}
-        </section>
-      )}
-
       <section>
-        <h3>Стан</h3>
-        <p>
-          Юра: {Object.keys(ratings.yura).length} оцінок · Діма:{' '}
-          {Object.keys(ratings.dima).length} оцінок · всього подій для оцінки: {RATABLE_TOTAL}
-        </p>
-        <label className="settings__toggle">
-          <input
-            type="checkbox"
-            checked={revealed}
-            onChange={(e) => setRevealed(e.target.checked)}
-          />
-          Оцінки розкрито (вимкнено = сліпий режим)
-        </label>
+        <h3>Акаунт</h3>
+        {!auth.userId ? (
+          <>
+            <p>
+              Ви користуєтесь анонімно — план живе лише в цьому браузері. З акаунтом він
+              зберігається онлайн, відновлюється на будь-якому пристрої і відкриває групи.
+            </p>
+            <button className="btn btn--primary" onClick={onNeedAuth}>
+              Увійти / зареєструватися
+            </button>
+          </>
+        ) : (
+          <>
+            <p>
+              {auth.email} ·{' '}
+              <span className={`sync-badge sync-badge--${syncStatus}`}>
+                {syncStatus === 'ok' ? 'план синхронізовано' : syncStatus === 'syncing' ? 'синхронізація…' : syncStatus === 'error' ? 'помилка синхронізації' : 'офлайн'}
+              </span>
+            </p>
+            <div className="settings__row">
+              <input
+                className="text-input"
+                value={nameDraft ?? auth.displayName}
+                onChange={(e) => setNameDraft(e.target.value)}
+                maxLength={40}
+                placeholder="Ім’я"
+              />
+              <button
+                className="btn"
+                onClick={() => {
+                  const n = (nameDraft ?? auth.displayName).trim();
+                  if (n) auth.updateName(n).then(() => setMsg('Ім’я оновлено.'));
+                }}
+              >
+                Зберегти ім’я
+              </button>
+              <button className="btn" onClick={() => auth.signOut()}>
+                Вийти
+              </button>
+            </div>
+            <div className="settings__row" style={{ marginTop: 8 }}>
+              <input
+                className="text-input"
+                type="password"
+                value={pwDraft}
+                onChange={(e) => setPwDraft(e.target.value)}
+                minLength={6}
+                placeholder="Новий пароль"
+              />
+              <button
+                className="btn"
+                onClick={async () => {
+                  if (pwDraft.length < 6) {
+                    setMsg('Пароль закороткий (мінімум 6 символів).');
+                    return;
+                  }
+                  const err = await auth.setNewPassword(pwDraft);
+                  setMsg(err ?? 'Пароль змінено.');
+                  if (!err) setPwDraft('');
+                }}
+              >
+                Змінити пароль
+              </button>
+            </div>
+          </>
+        )}
       </section>
 
       <section>
-        <h3>Експорт / імпорт</h3>
+        <h3>Мій план</h3>
         <p>
-          Страховка від очищення localStorage і спосіб перенести дані на інший ноут.
+          Оцінено {Object.keys(myPlan.ratings).length} із {RATABLE_TOTAL} · нотаток:{' '}
+          {Object.keys(myPlan.notes).length}
         </p>
         <div className="settings__row">
           <button className="btn" onClick={download}>
-            Експортувати стан у JSON
+            Експортувати в JSON
           </button>
           <button className="btn" onClick={() => fileRef.current?.click()}>
             Імпортувати з JSON…
+          </button>
+          <button
+            className="btn btn--danger"
+            onClick={() => {
+              if (confirm('Стерти всі ваші оцінки й нотатки?')) resetMyPlan();
+            }}
+          >
+            Скинути мій план
           </button>
           <input
             ref={fileRef}
@@ -151,24 +145,6 @@ export function SettingsView() {
           />
         </div>
         {msg && <p className="settings__msg">{msg}</p>}
-      </section>
-
-      <section>
-        <h3>Скидання</h3>
-        <div className="settings__row">
-          {(['yura', 'dima'] as const).map((p) => (
-            <button
-              key={p}
-              className="btn btn--danger"
-              onClick={() => {
-                if (confirm(`Стерти всі оцінки й нотатки профілю «${PROFILE_LABEL[p]}»?`))
-                  resetProfile(p);
-              }}
-            >
-              Скинути оцінки {PROFILE_LABEL[p === 'yura' ? 'yura' : 'dima']}
-            </button>
-          ))}
-        </div>
       </section>
 
       <section>

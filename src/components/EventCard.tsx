@@ -1,5 +1,6 @@
+import { useMemo } from 'react';
 import { useStore } from '../store';
-import type { Event } from '../types';
+import type { Event, Member, PlanData } from '../types';
 import { RATING_LABEL } from '../types';
 import { RatingButtons } from './RatingButtons';
 
@@ -13,20 +14,47 @@ export function Badges({ e }: { e: Event }) {
   );
 }
 
-/** Кольорові чипи обох оцінок — тільки в режимі розкриття. */
-export function BothRatings({ e, compact = false }: { e: Event; compact?: boolean }) {
-  const { revealed, ratings } = useStore();
-  if (!revealed) return null;
-  const y = ratings.yura[e.id] ?? null;
-  const d = ratings.dima[e.id] ?? null;
+export function initials(name: string): string {
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0]!.toUpperCase())
+      .join('') || '?'
+  );
+}
+
+/** Учасники, чиї оцінки зараз показуються (без мене). */
+export function useVisibleOthers(): Member[] {
+  const { members, visibility } = useStore();
+  return useMemo(() => {
+    if (visibility === 'mine') return [];
+    const others = members.filter((m) => !m.isMe);
+    if (visibility === 'all') return others;
+    return others.filter((m) => visibility.includes(m.id));
+  }, [members, visibility]);
+}
+
+/** Чипи оцінок видимих учасників для події. */
+export function MemberChips({ e, plans }: { e: Event; plans: Record<string, PlanData> }) {
+  const visible = useVisibleOthers();
+  if (visible.length === 0) return null;
   return (
     <span className="both-ratings">
-      <span className={`who-chip who-chip--${y ?? 'none'}`} title={`Юра: ${y ? RATING_LABEL[y] : 'не оцінено'}`}>
-        Ю{!compact && y ? `·${RATING_LABEL[y]}` : ''}
-      </span>
-      <span className={`who-chip who-chip--${d ?? 'none'}`} title={`Діма: ${d ? RATING_LABEL[d] : 'не оцінено'}`}>
-        Д{!compact && d ? `·${RATING_LABEL[d]}` : ''}
-      </span>
+      {visible.map((m) => {
+        const r = plans[m.id]?.ratings[e.id] ?? null;
+        if (!r) return null;
+        return (
+          <span
+            key={m.id}
+            className={`who-chip who-chip--${r}`}
+            title={`${m.name}: ${RATING_LABEL[r]}`}
+          >
+            {initials(m.name)}
+          </span>
+        );
+      })}
     </span>
   );
 }
@@ -40,8 +68,8 @@ export function EventCard({
   onOpen: (e: Event) => void;
   style?: React.CSSProperties;
 }) {
-  const { profile, ratings, rate } = useStore();
-  const my = ratings[profile][e.id] ?? null;
+  const { myPlan, rate, memberPlans } = useStore();
+  const my = myPlan.ratings[e.id] ?? null;
   const isAuto = e.stageId.startsWith('auto');
   const title = isAuto ? e.title.replace(/^Автографи?: /, '') : e.title;
 
@@ -55,7 +83,7 @@ export function EventCard({
       <div className="event-card__head">
         <span className="event-card__time">{e.start}</span>
         <Badges e={e} />
-        <BothRatings e={e} compact />
+        <MemberChips e={e} plans={memberPlans} />
       </div>
       <div className="event-card__title">{title}</div>
       {!isAuto && e.speakers.length > 0 && (
