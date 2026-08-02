@@ -1,0 +1,3067 @@
+{
+  "days": [
+    {
+      "id": "d1",
+      "date": "2026-08-07",
+      "label": "7 серпня",
+      "weekday": "п'ятниця"
+    },
+    {
+      "id": "d2",
+      "date": "2026-08-08",
+      "label": "8 серпня",
+      "weekday": "субота"
+    },
+    {
+      "id": "d3",
+      "date": "2026-08-09",
+      "label": "9 серпня",
+      "weekday": "неділя"
+    }
+  ],
+  "stages": [
+    {
+      "id": "yarmarok",
+      "name": "Книжковий ярмарок",
+      "type": "fair"
+    },
+    {
+      "id": "club",
+      "name": "КЛУБ",
+      "type": "stage"
+    },
+    {
+      "id": "ukryttia",
+      "name": "УКРИТТЯ",
+      "type": "stage"
+    },
+    {
+      "id": "fantasy",
+      "name": "ФЕНТЕЗІ",
+      "type": "stage"
+    },
+    {
+      "id": "pravda",
+      "name": "ПРАВДА",
+      "type": "stage"
+    },
+    {
+      "id": "kulturrra",
+      "name": "KULTURRRA",
+      "type": "stage"
+    },
+    {
+      "id": "music",
+      "name": "МУЗИЧНА СЦЕНА",
+      "type": "stage"
+    },
+    {
+      "id": "auto1",
+      "name": "Автограф · Локація 1",
+      "type": "autograph"
+    },
+    {
+      "id": "auto2",
+      "name": "Автограф · Локація 2",
+      "type": "autograph"
+    },
+    {
+      "id": "auto3",
+      "name": "Автограф · Локація 3",
+      "type": "autograph"
+    }
+  ],
+  "events": [
+    {
+      "id": "d1-yarmarok-1000",
+      "dayId": "d1",
+      "stageId": "yarmarok",
+      "start": "10:00",
+      "end": "20:00",
+      "title": "Книжковий ярмарок",
+      "description": "9 корпус. Понад 50 видавництв.",
+      "speakers": [],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": true,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-club-1200",
+      "dayId": "d1",
+      "stageId": "club",
+      "start": "12:00",
+      "title": "«Танці з кістками». Чому нас зачаровує темний бік людини?",
+      "speakers": [
+        "Андрій Сем'янків",
+        "Олексій Ерінчак"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-club-1300",
+      "dayId": "d1",
+      "stageId": "club",
+      "start": "13:00",
+      "title": "«Ікар» — харківський роман про невиданий рукопис Валер’яна Підмогильного",
+      "speakers": [
+        "Ілля Лук’яненко"
+      ],
+      "moderator": "Любко Дереш",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-club-1400",
+      "dayId": "d1",
+      "stageId": "club",
+      "start": "14:00",
+      "title": "«Ной обирає Чорнобиль»: презентація нового роману Ірен Роздобудько",
+      "speakers": [
+        "Ірен Роздобудько"
+      ],
+      "moderator": "Любов Загоровська",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-club-1500",
+      "dayId": "d1",
+      "stageId": "club",
+      "start": "15:00",
+      "title": "Павло Вольвач презентує книгу мемуарної прози «Крім Охріма»",
+      "speakers": [
+        "Павло Вольвач"
+      ],
+      "moderator": "Михайло Бриних",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-club-1600",
+      "dayId": "d1",
+      "stageId": "club",
+      "start": "16:00",
+      "title": "Шахмати для дибілів: усе, що ви боялися запитати у Михайла Бриниха",
+      "speakers": [
+        "Михайло Бриних"
+      ],
+      "moderator": "Євгенія Кузнєцова",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-club-1700",
+      "dayId": "d1",
+      "stageId": "club",
+      "start": "17:00",
+      "title": "Ірена Карпа: сольний стендап",
+      "speakers": [
+        "Ірена Карпа"
+      ],
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "irena-karpa"
+      ]
+    },
+    {
+      "id": "d1-club-1800",
+      "dayId": "d1",
+      "stageId": "club",
+      "start": "18:00",
+      "title": "«Вівці цілі»: розмова з Сенсом",
+      "speakers": [
+        "Євгенія Кузнєцова",
+        "Олексій Ерінчак"
+      ],
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "yevheniia-kuznietsova"
+      ]
+    },
+    {
+      "id": "d1-ukryttia-1200",
+      "dayId": "d1",
+      "stageId": "ukryttia",
+      "start": "12:00",
+      "title": "Що ми робимо, щоб не втратити дитячу книжку",
+      "speakers": [
+        "Віта Євстіфєєва",
+        "Іван Андрусяк",
+        "Катерина Міхаліцина",
+        "Емілія Огар"
+      ],
+      "moderator": "Оля Русіна",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-ukryttia-1300",
+      "dayId": "d1",
+      "stageId": "ukryttia",
+      "start": "13:00",
+      "title": "Головна книжка про український жіночий рух",
+      "description": "Про книгу «Білим по білому» Марти Богачевської-Хомяк",
+      "speakers": [
+        "Алла Швець",
+        "Оксана Левицька",
+        "Оксана Кісь"
+      ],
+      "moderator": "Ірина Ніколайчук",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-ukryttia-1400",
+      "dayId": "d1",
+      "stageId": "ukryttia",
+      "start": "14:00",
+      "title": "Олег Криштопа презентує книгу «Історія України для дорослих»",
+      "speakers": [
+        "Олег Криштопа"
+      ],
+      "moderator": "Світлана Стретович",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "oleh-kryshtopa"
+      ]
+    },
+    {
+      "id": "d1-ukryttia-1500",
+      "dayId": "d1",
+      "stageId": "ukryttia",
+      "start": "15:00",
+      "title": "Про прапори, котів і жінок",
+      "description": "Про книжку «Мій прапор запісяв котик»",
+      "speakers": [
+        "Лєна Лягушонкова",
+        "Олена Стяжкіна"
+      ],
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "lena-liahushonkova",
+        "olena-stiazhkina"
+      ]
+    },
+    {
+      "id": "d1-ukryttia-1600",
+      "dayId": "d1",
+      "stageId": "ukryttia",
+      "start": "16:00",
+      "title": "Нова реальність і жіночий досвід. Що написано між рядками у книгах про жінок?",
+      "speakers": [
+        "Тамара Горіха Зерня"
+      ],
+      "moderator": "Тетяна Петренко",
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "tamara-horikha-zernia"
+      ]
+    },
+    {
+      "id": "d1-ukryttia-1700",
+      "dayId": "d1",
+      "stageId": "ukryttia",
+      "start": "17:00",
+      "title": "Безцензурні: літературний стендап/просмажка",
+      "speakers": [
+        "Катерина Дудка",
+        "Володимир Єшкілєв",
+        "Тетяна Раєнко",
+        "Євгенія Кужавська"
+      ],
+      "moderator": "Серафима Біла",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-ukryttia-1800",
+      "dayId": "d1",
+      "stageId": "ukryttia",
+      "start": "18:00",
+      "title": "Метод FACE. Володимир Кличко про спорт, філософію стійкості та управління викликами",
+      "speakers": [
+        "Володимир Кличко"
+      ],
+      "moderator": "Ангеліна Осадча",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-fantasy-1100",
+      "dayId": "d1",
+      "stageId": "fantasy",
+      "start": "11:00",
+      "title": "Жанрові тренди: що пишуть сучасні українські авторки",
+      "speakers": [
+        "Катерина Шильпп",
+        "Ольга Мерц",
+        "Наталя Нестерук",
+        "Рената Луканинець"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-fantasy-1200",
+      "dayId": "d1",
+      "stageId": "fantasy",
+      "start": "12:00",
+      "title": "Дискусія young&new adult",
+      "speakers": [
+        "Аліса Корж",
+        "Наталія Матолінець",
+        "Влада Холод"
+      ],
+      "moderator": "Анна Полегенько",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-fantasy-1300",
+      "dayId": "d1",
+      "stageId": "fantasy",
+      "start": "13:00",
+      "title": "Дискусія дебюти",
+      "speakers": [
+        "Катерина Юнакова",
+        "Яся Білак",
+        "Генрієта Кацер",
+        "Ярина Кендзьор"
+      ],
+      "moderator": "Марина Ніцель",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-fantasy-1400",
+      "dayId": "d1",
+      "stageId": "fantasy",
+      "start": "14:00",
+      "title": "Бестіарій твого міста: як писати міське фентезі",
+      "speakers": [
+        "Катерина Пекур",
+        "Мія Марченко"
+      ],
+      "moderator": "Анастасія Нікуліна",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-fantasy-1500",
+      "dayId": "d1",
+      "stageId": "fantasy",
+      "start": "15:00",
+      "title": "Медіум для ґіків чи вид мистецтва: що таке українські мальописи",
+      "description": "Лекція Руслани Коропецької",
+      "speakers": [
+        "Руслана Коропецька"
+      ],
+      "moderator": "Анастасія Решетняк",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-fantasy-1600",
+      "dayId": "d1",
+      "stageId": "fantasy",
+      "start": "16:00",
+      "title": "Дискусія про любовні лінії",
+      "speakers": [
+        "Ірина Грабовська",
+        "Анастасія Нікуліна",
+        "Олена Кузьміна"
+      ],
+      "moderator": "Вікторія Черевко",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-fantasy-1700",
+      "dayId": "d1",
+      "stageId": "fantasy",
+      "start": "17:00",
+      "title": "Презентація фентезі «Сонцекрес», «Відьомський спадок» та «Блискавиці Ваїру»",
+      "speakers": [
+        "Яся Білак",
+        "Катерина Юнакова",
+        "Генрієта Кацер"
+      ],
+      "moderator": "Дарина Мозгова",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-fantasy-1800",
+      "dayId": "d1",
+      "stageId": "fantasy",
+      "start": "18:00",
+      "title": "«Змій»: продовження «Лазаруса» Світлани Тараторіної",
+      "speakers": [
+        "Світлана Тараторіна"
+      ],
+      "moderator": "Павло Дерев'янко",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-pravda-1300",
+      "dayId": "d1",
+      "stageId": "pravda",
+      "start": "13:00",
+      "title": "Погода в нашому житті. Як метеорологія впливає на історію?",
+      "description": "Аналіз життєвих циклонів від Наталки Діденко",
+      "speakers": [
+        "Наталка Діденко"
+      ],
+      "moderator": "Євгенія Кузнєцова",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-pravda-1400",
+      "dayId": "d1",
+      "stageId": "pravda",
+      "start": "14:00",
+      "title": "Жива мова живої країни. Діалекти та говірки в сучасній літературі",
+      "description": "Книги: «Баби-онучки», «Материзна», «Зустрінемося в цеху»",
+      "speakers": [
+        "Анастасія Литвиненко",
+        "Уляна Маляр",
+        "Тетяна Жидак",
+        "Тетяна Ястремська"
+      ],
+      "moderator": "Ірина Ніколайчук",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-pravda-1500",
+      "dayId": "d1",
+      "stageId": "pravda",
+      "start": "15:00",
+      "title": "Шлях до себе. Психотерапевтичні сенси в романі «Вдома чекає Марко»",
+      "speakers": [
+        "Галина Лицур-Щадей",
+        "Роксолана Федець",
+        "Софія Лицур"
+      ],
+      "moderator": "Світлана Бондар",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-pravda-1600",
+      "dayId": "d1",
+      "stageId": "pravda",
+      "start": "16:00",
+      "title": "Українська кухня – геніальна і проста?",
+      "speakers": [
+        "Всеволод Поліщук",
+        "Ольга Дорош"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-pravda-1700",
+      "dayId": "d1",
+      "stageId": "pravda",
+      "start": "17:00",
+      "title": "Саша Ганапольська і її книга «Тепер доведеться думати»",
+      "speakers": [
+        "Саша Ганапольська"
+      ],
+      "moderator": "Оксана Павленко",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-kulturrra-1100",
+      "dayId": "d1",
+      "stageId": "kulturrra",
+      "start": "11:00",
+      "title": "Не сподівайтесь позбутися бібліотек",
+      "speakers": [
+        "Богдана Лаюк",
+        "Тетяна Пилипець",
+        "Оксана Бруй",
+        "Олександра Коваль",
+        "Лариса Лугова"
+      ],
+      "moderator": "Мар'яна Савка",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-kulturrra-1200",
+      "dayId": "d1",
+      "stageId": "kulturrra",
+      "start": "12:00",
+      "title": "Україна — почесний гість Франкфуртського ярмарку: мотиватор системних змін книжкового ринку",
+      "speakers": [
+        "Богдана Лаюк",
+        "Світлана Стретович",
+        "Євгенія Лопата",
+        "Олена Одинока"
+      ],
+      "moderator": "Мар'яна Савка",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-kulturrra-1300",
+      "dayId": "d1",
+      "stageId": "kulturrra",
+      "start": "13:00",
+      "title": "Українські друкарні: між викликами та інноваціями",
+      "speakers": [
+        "Вікторія Домбровська (UNISOFT)",
+        "Артур Карпюк (ЗУКФ)"
+      ],
+      "moderator": "Оксана Хмельовська",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-kulturrra-1500",
+      "dayId": "d1",
+      "stageId": "kulturrra",
+      "start": "15:00",
+      "end": "18:00",
+      "title": "Бізнес програма",
+      "speakers": [],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": true,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-music-1700",
+      "dayId": "d1",
+      "stageId": "music",
+      "start": "17:00",
+      "title": "Презентація проєкту-містерії «Книга зоряних легенд»",
+      "description": "Аудіоспектакль з авторкою Юлітою Ран та дуетом «Чистий четвер»",
+      "speakers": [
+        "Юліта Ран",
+        "Мар'ян Пиріг",
+        "Єлизавета Мазур"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-music-1900",
+      "dayId": "d1",
+      "stageId": "music",
+      "start": "19:00",
+      "title": "Гурт TEMBER BLANCHE",
+      "speakers": [],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-music-2030",
+      "dayId": "d1",
+      "stageId": "music",
+      "start": "20:30",
+      "title": "DJ Van Gogh",
+      "speakers": [],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-auto1-1400",
+      "dayId": "d1",
+      "stageId": "auto1",
+      "start": "14:00",
+      "title": "Автограф: Вікторія Задорська",
+      "speakers": [
+        "Вікторія Задорська"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-auto1-1430",
+      "dayId": "d1",
+      "stageId": "auto1",
+      "start": "14:30",
+      "title": "Автограф: Наталя Тихолоз",
+      "speakers": [
+        "Наталя Тихолоз"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-auto1-1500",
+      "dayId": "d1",
+      "stageId": "auto1",
+      "start": "15:00",
+      "title": "Автограф: Олег Криштопа",
+      "speakers": [
+        "Олег Криштопа"
+      ],
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "oleh-kryshtopa"
+      ]
+    },
+    {
+      "id": "d1-auto1-1530",
+      "dayId": "d1",
+      "stageId": "auto1",
+      "start": "15:30",
+      "title": "Автограф: Ірен Роздобудько",
+      "speakers": [
+        "Ірен Роздобудько"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-auto1-1700",
+      "dayId": "d1",
+      "stageId": "auto1",
+      "start": "17:00",
+      "title": "Автограф: Михайло Бриних",
+      "speakers": [
+        "Михайло Бриних"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-auto1-1900",
+      "dayId": "d1",
+      "stageId": "auto1",
+      "start": "19:00",
+      "title": "Автограф: Володимир Кличко",
+      "speakers": [
+        "Володимир Кличко"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-auto2-1400",
+      "dayId": "d1",
+      "stageId": "auto2",
+      "start": "14:00",
+      "title": "Автограф: Наталка Діденко",
+      "speakers": [
+        "Наталка Діденко"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-auto2-1500",
+      "dayId": "d1",
+      "stageId": "auto2",
+      "start": "15:00",
+      "title": "Автограф: Катерина Пекур",
+      "speakers": [
+        "Катерина Пекур"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-auto2-1600",
+      "dayId": "d1",
+      "stageId": "auto2",
+      "start": "16:00",
+      "title": "Автограф: Лєна Лягушонкова",
+      "speakers": [
+        "Лєна Лягушонкова"
+      ],
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "lena-liahushonkova"
+      ]
+    },
+    {
+      "id": "d1-auto2-1700",
+      "dayId": "d1",
+      "stageId": "auto2",
+      "start": "17:00",
+      "title": "Автограф: Євгенія Кузнєцова",
+      "speakers": [
+        "Євгенія Кузнєцова"
+      ],
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "yevheniia-kuznietsova"
+      ]
+    },
+    {
+      "id": "d1-auto2-1800",
+      "dayId": "d1",
+      "stageId": "auto2",
+      "start": "18:00",
+      "title": "Автограф: Ірена Карпа",
+      "speakers": [
+        "Ірена Карпа"
+      ],
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "irena-karpa"
+      ]
+    },
+    {
+      "id": "d1-auto2-1900",
+      "dayId": "d1",
+      "stageId": "auto2",
+      "start": "19:00",
+      "title": "Автограф: Світлана Тараторіна",
+      "speakers": [
+        "Світлана Тараторіна"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-auto3-1500",
+      "dayId": "d1",
+      "stageId": "auto3",
+      "start": "15:00",
+      "title": "Автограф: Мія Марченко",
+      "speakers": [
+        "Мія Марченко"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-auto3-1700",
+      "dayId": "d1",
+      "stageId": "auto3",
+      "start": "17:00",
+      "title": "Автограф: Тамара Горіха Зерня",
+      "speakers": [
+        "Тамара Горіха Зерня"
+      ],
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "tamara-horikha-zernia"
+      ]
+    },
+    {
+      "id": "d1-auto3-1730",
+      "dayId": "d1",
+      "stageId": "auto3",
+      "start": "17:30",
+      "title": "Автограф: Ірина Грабовська",
+      "speakers": [
+        "Ірина Грабовська"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d1-auto3-1800",
+      "dayId": "d1",
+      "stageId": "auto3",
+      "start": "18:00",
+      "title": "Автограф: Олена Кузьміна",
+      "speakers": [
+        "Олена Кузьміна"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-yarmarok-1000",
+      "dayId": "d2",
+      "stageId": "yarmarok",
+      "start": "10:00",
+      "end": "20:00",
+      "title": "Книжковий ярмарок",
+      "description": "9 корпус. Понад 50 видавництв.",
+      "speakers": [],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": true,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-club-1100",
+      "dayId": "d2",
+      "stageId": "club",
+      "start": "11:00",
+      "title": "Суниця на кактусі: незручні запитання про фемінізм і гендерну (не)рівність",
+      "speakers": [
+        "Богдана Стельмах",
+        "Іванна Фединчук"
+      ],
+      "moderator": "Ірина Ніколайчук",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-club-1200",
+      "dayId": "d2",
+      "stageId": "club",
+      "start": "12:00",
+      "title": "Римма Зюбіна та Ірина Цілик розмовляють про книги, які стають фільмами",
+      "speakers": [
+        "Римма Зюбіна",
+        "Ірина Цілик"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-club-1300",
+      "dayId": "d2",
+      "stageId": "club",
+      "start": "13:00",
+      "title": "«Коньяку для Містера Черчилля!», культ їжі та поклоніння історії",
+      "description": "Про історичний фудфікшн",
+      "speakers": [
+        "Всеволод Поліщук",
+        "Любко Дереш"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-club-1400",
+      "dayId": "d2",
+      "stageId": "club",
+      "start": "14:00",
+      "title": "Стіни в нашій голові і між нашими досвідами",
+      "description": "Партнер події — Радіо Культура",
+      "speakers": [
+        "Володимир Станчишин"
+      ],
+      "moderator": "Тетяна Трощинська",
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "volodymyr-stanchyshyn"
+      ]
+    },
+    {
+      "id": "d2-club-1500",
+      "dayId": "d2",
+      "stageId": "club",
+      "start": "15:00",
+      "title": "Академічний бестселер: чому розумні книжки добре продаються",
+      "description": "Партнер події — Радіо Культура",
+      "speakers": [
+        "Віра Агеєва"
+      ],
+      "moderator": "Олена Гусейнова",
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "vira-aheieva"
+      ]
+    },
+    {
+      "id": "d2-club-1600",
+      "dayId": "d2",
+      "stageId": "club",
+      "start": "16:00",
+      "title": "Наші досвіди власними голосами",
+      "description": "Партнер події — Радіо Культура",
+      "speakers": [
+        "Артур Дронь"
+      ],
+      "moderator": "Тетяна Трощинська",
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "artur-dron"
+      ]
+    },
+    {
+      "id": "d2-club-1700",
+      "dayId": "d2",
+      "stageId": "club",
+      "start": "17:00",
+      "title": "Жан Рено говорить до своїх українських глядачів і майбутніх читачів",
+      "speakers": [
+        "Жан Рено"
+      ],
+      "moderator": "Мар'яна Савка",
+      "isTop20": false,
+      "isOnline": true,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-club-1800",
+      "dayId": "d2",
+      "stageId": "club",
+      "start": "18:00",
+      "title": "Говорить радіо «Афродіта». Голос України з криївки",
+      "speakers": [
+        "Олег Криштопа"
+      ],
+      "moderator": "Роман Чайка",
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "oleh-kryshtopa"
+      ]
+    },
+    {
+      "id": "d2-club-1930",
+      "dayId": "d2",
+      "stageId": "club",
+      "start": "19:30",
+      "title": "Вечірка Українського фентезі",
+      "speakers": [],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": true,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-club-2030",
+      "dayId": "d2",
+      "stageId": "club",
+      "start": "20:30",
+      "title": "Концерт гурту ROHATA ZHABA",
+      "speakers": [],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": true,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-ukryttia-1100",
+      "dayId": "d2",
+      "stageId": "ukryttia",
+      "start": "11:00",
+      "title": "Крапля, що отруює імперії: розмова довкола нового бестселера Роберта Джексона Беннетта",
+      "speakers": [
+        "Анастасія Решетняк",
+        "Володимир Кузнєцов",
+        "Леся Чебан"
+      ],
+      "moderator": "Романія Строцька",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-ukryttia-1200",
+      "dayId": "d2",
+      "stageId": "ukryttia",
+      "start": "12:00",
+      "title": "Контроль над розумом та промивання мозку: міф, маніпуляція чи науковий факт?",
+      "description": "Презентація нового роману Ярини Вовк «За наступним поворотом – пекло»",
+      "speakers": [
+        "Ярина Вовк"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-ukryttia-1300",
+      "dayId": "d2",
+      "stageId": "ukryttia",
+      "start": "13:00",
+      "title": "«Коханець під соусом». Про високу кухню, фемінізм і соціопатію",
+      "description": "Про книжку Челсі Дж. Саммерз «Особливий голод»",
+      "speakers": [
+        "Євгенія Кужавська",
+        "Саша Павлова"
+      ],
+      "moderator": "Аріна Кравченко",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-ukryttia-1400",
+      "dayId": "d2",
+      "stageId": "ukryttia",
+      "start": "14:00",
+      "title": "Подвиги Геракла: про стратегію перемоги у міжнародних відносинах",
+      "speakers": [
+        "Данило Лубківський"
+      ],
+      "moderator": "Наталя Кривда",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-ukryttia-1500",
+      "dayId": "d2",
+      "stageId": "ukryttia",
+      "start": "15:00",
+      "title": "Бахмут: про теперішнє, що стало минулим",
+      "speakers": [
+        "Мирослав Лаюк"
+      ],
+      "moderator": "Остап Сливинський",
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "myroslav-laiuk"
+      ]
+    },
+    {
+      "id": "d2-ukryttia-1600",
+      "dayId": "d2",
+      "stageId": "ukryttia",
+      "start": "16:00",
+      "title": "Культурна колонізація: як і коли страх перетворюється на опір",
+      "speakers": [
+        "Радомир Мокрик"
+      ],
+      "moderator": "Ганна Улюра",
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "radomyr-mokryk"
+      ]
+    },
+    {
+      "id": "d2-ukryttia-1700",
+      "dayId": "d2",
+      "stageId": "ukryttia",
+      "start": "17:00",
+      "title": "Ми не збиралися бути героями. Чому сьогодні ми читаємо про звичайних людей",
+      "speakers": [
+        "Павло Паштет Белянський"
+      ],
+      "moderator": "Олена Гусейнова",
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "pavlo-belianskyi"
+      ]
+    },
+    {
+      "id": "d2-ukryttia-1800",
+      "dayId": "d2",
+      "stageId": "ukryttia",
+      "start": "18:00",
+      "title": "Про що ми говоримо, коли говоримо про звикання до війни",
+      "speakers": [
+        "Артем Чех"
+      ],
+      "moderator": "Ганна Улюра",
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "artem-chekh"
+      ]
+    },
+    {
+      "id": "d2-ukryttia-1900",
+      "dayId": "d2",
+      "stageId": "ukryttia",
+      "start": "19:00",
+      "title": "«Моя війна»: від дебюту до бестселера. Розмова з Валерієм Залужним",
+      "speakers": [
+        "Валерій Залужний"
+      ],
+      "moderator": "Видавництво «Вавилонська бібліотека»",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-fantasy-1100",
+      "dayId": "d2",
+      "stageId": "fantasy",
+      "start": "11:00",
+      "title": "Презентація «Грибних справ підмайстра» Катерини Корнієнко",
+      "speakers": [
+        "Катерина Корнієнко"
+      ],
+      "moderator": "Дарина Мозгова",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-fantasy-1200",
+      "dayId": "d2",
+      "stageId": "fantasy",
+      "start": "12:00",
+      "title": "Дискусія young&new adult",
+      "speakers": [
+        "Наталія Довгопол",
+        "Вікторія Задорська"
+      ],
+      "moderator": "Анна Полегенько",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-fantasy-1300",
+      "dayId": "d2",
+      "stageId": "fantasy",
+      "start": "13:00",
+      "title": "Дискусія про дебюти",
+      "speakers": [
+        "Дмитро Скочко",
+        "Уляна Дадак",
+        "Михайло Гілверс"
+      ],
+      "moderator": "Марина Ніцель",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-fantasy-1400",
+      "dayId": "d2",
+      "stageId": "fantasy",
+      "start": "14:00",
+      "title": "Автостопом по галактиці з Максом Кідруком",
+      "speakers": [
+        "Макс Кідрук"
+      ],
+      "moderator": "Дарія Піскозуб",
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "maksym-kidruk"
+      ]
+    },
+    {
+      "id": "d2-fantasy-1500",
+      "dayId": "d2",
+      "stageId": "fantasy",
+      "start": "15:00",
+      "title": "Сім років на вовчій стежці: розмова про трилогію «Літопис Сірого Ордену»",
+      "speakers": [
+        "Павло Дерев'янко"
+      ],
+      "moderator": "Світлана Тараторіна",
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "pavlo-derevianko"
+      ]
+    },
+    {
+      "id": "d2-fantasy-1600",
+      "dayId": "d2",
+      "stageId": "fantasy",
+      "start": "16:00",
+      "title": "«Книгарня Буе» feat Анастасія Нікуліна та Анастасія Решетняк: читаємо «Короля Неверленду»",
+      "speakers": [
+        "Вєста Гунченко",
+        "Сергій Степанисько",
+        "Анастасія Нікуліна",
+        "Анастасія Решетняк"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-fantasy-1700",
+      "dayId": "d2",
+      "stageId": "fantasy",
+      "start": "17:00",
+      "title": "Пісні світанку: як українська фантастика артикулює досвід сьогодення",
+      "speakers": [
+        "А. Achell",
+        "Дарія Піскозуб",
+        "Наталія Довгопол",
+        "Наталія Матолінець",
+        "Світлана Тараторіна",
+        "Ірина Грабовська",
+        "Володимир Кузнєцов",
+        "Павло Дерев'янко"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "pavlo-derevianko"
+      ]
+    },
+    {
+      "id": "d2-fantasy-1800",
+      "dayId": "d2",
+      "stageId": "fantasy",
+      "start": "18:00",
+      "title": "Публічне інтерв’ю з Моною Авад",
+      "speakers": [
+        "Мона Авад",
+        "Дарія Піскозуб",
+        "Ірина Грабовська"
+      ],
+      "isTop20": false,
+      "isOnline": true,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-pravda-1200",
+      "dayId": "d2",
+      "stageId": "pravda",
+      "start": "12:00",
+      "title": "Чи вкраде ШІ мою роботу: авторське право",
+      "speakers": [
+        "Айя Нея",
+        "Злата Соловей",
+        "Ірина Кацімон"
+      ],
+      "moderator": "Влада Холод",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-pravda-1300",
+      "dayId": "d2",
+      "stageId": "pravda",
+      "start": "13:00",
+      "title": "«Залишена» Оксани Ковальчук: коли трилер виходить за межі жанру?",
+      "speakers": [
+        "Оксана Ковальчук",
+        "Серафима Біла"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-pravda-1400",
+      "dayId": "d2",
+      "stageId": "pravda",
+      "start": "14:00",
+      "title": "Ксенія Стьюарт. Квантовий стрибок у нову професію",
+      "description": "Як перекладачка стала видавчинею та авторкою бестселера",
+      "speakers": [
+        "Ксенія Стьюарт"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-pravda-1500",
+      "dayId": "d2",
+      "stageId": "pravda",
+      "start": "15:00",
+      "title": "Жанрова та авторська проза: різниця досвіду",
+      "speakers": [
+        "Олена Мулик",
+        "Поліна Кулакова"
+      ],
+      "moderator": "Вікторія Черевко",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-pravda-1600",
+      "dayId": "d2",
+      "stageId": "pravda",
+      "start": "16:00",
+      "title": "Творче, містичне і романтичне: як спільні мотиви працюють у різних жанрах",
+      "speakers": [
+        "Олена Чернінька",
+        "Юлія Чернінька"
+      ],
+      "moderator": "Тетяна Пилипець",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-pravda-1700",
+      "dayId": "d2",
+      "stageId": "pravda",
+      "start": "17:00",
+      "title": "Весілля, оголеність та чорти – що ми не знали про українську культуру?",
+      "speakers": [
+        "Леся Горошко-Погорецька",
+        "Дарка Бунтарка",
+        "Анастасія Кривенко"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-pravda-1800",
+      "dayId": "d2",
+      "stageId": "pravda",
+      "start": "18:00",
+      "title": "Наш прикрий Кириченко. Вечір спогадів про видавця і візіонера Владислава Кириченка",
+      "speakers": [
+        "Анастасія Нікітіна",
+        "Ольга Смазалова",
+        "Володимир В'ятрович"
+      ],
+      "moderator": "Римма Зюбіна",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-kulturrra-1100",
+      "dayId": "d2",
+      "stageId": "kulturrra",
+      "start": "11:00",
+      "title": "Книгарні та видавці: хто тут голова і шия книжкового ринку",
+      "speakers": [
+        "Олексій Ерінчак",
+        "Катерина Іванова",
+        "Лариса Гужвинська"
+      ],
+      "moderator": "Тетяна Гонченко",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-kulturrra-1200",
+      "dayId": "d2",
+      "stageId": "kulturrra",
+      "start": "12:00",
+      "title": "Редакторський клуб",
+      "speakers": [
+        "Катерина Щадило",
+        "Божена Антоняк",
+        "Емілія Огар"
+      ],
+      "moderator": "Олена Рибка",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-kulturrra-1300",
+      "dayId": "d2",
+      "stageId": "kulturrra",
+      "start": "13:00",
+      "title": "Критика у книжкових ЗМІ та соцмережах: свобода думки і межі відповідальності",
+      "speakers": [
+        "Тетяна Гонченко",
+        "Юлія Типусяк",
+        "Оксана Хмельовська"
+      ],
+      "moderator": "Анастасія Герасимова",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-kulturrra-1500",
+      "dayId": "d2",
+      "stageId": "kulturrra",
+      "start": "15:00",
+      "end": "18:00",
+      "title": "Бізнес програма",
+      "speakers": [],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": true,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-kulturrra-2100",
+      "dayId": "d2",
+      "stageId": "kulturrra",
+      "start": "21:00",
+      "title": "Бібліотечний рок-н-рол. Вечірка бібліотек",
+      "speakers": [
+        "Мар'яна Савка",
+        "Зіновій Карач",
+        "Тетяна Пилипець",
+        "Ольга Криштопа",
+        "Вокальне тріо «Яліра»"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-music-1900",
+      "dayId": "d2",
+      "stageId": "music",
+      "start": "19:00",
+      "title": "Гурт «МОТАНКИ»",
+      "description": "Творча школа Павла Табакова",
+      "speakers": [],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-music-1930",
+      "dayId": "d2",
+      "stageId": "music",
+      "start": "19:30",
+      "title": "Гурт YAGODY",
+      "speakers": [],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-music-2030",
+      "dayId": "d2",
+      "stageId": "music",
+      "start": "20:30",
+      "title": "«Українська дискотека» від Roland Orban",
+      "speakers": [],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-auto1-1300",
+      "dayId": "d2",
+      "stageId": "auto1",
+      "start": "13:00",
+      "title": "Автограф: Володимир Єшкілєв",
+      "speakers": [
+        "Володимир Єшкілєв"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-auto1-1400",
+      "dayId": "d2",
+      "stageId": "auto1",
+      "start": "14:00",
+      "title": "Автограф: Всеволод Поліщук",
+      "speakers": [
+        "Всеволод Поліщук"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-auto1-1500",
+      "dayId": "d2",
+      "stageId": "auto1",
+      "start": "15:00",
+      "title": "Автограф: Макс Кідрук",
+      "speakers": [
+        "Макс Кідрук"
+      ],
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "maksym-kidruk"
+      ]
+    },
+    {
+      "id": "d2-auto1-1700",
+      "dayId": "d2",
+      "stageId": "auto1",
+      "start": "17:00",
+      "title": "Автограф: Юлія та Олена Черніньки",
+      "speakers": [
+        "Юлія та Олена Черніньки"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-auto1-1730",
+      "dayId": "d2",
+      "stageId": "auto1",
+      "start": "17:30",
+      "title": "Автограф: Дмитро Крапивенко",
+      "speakers": [
+        "Дмитро Крапивенко"
+      ],
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "dmytro-krapyvenko"
+      ]
+    },
+    {
+      "id": "d2-auto1-1800",
+      "dayId": "d2",
+      "stageId": "auto1",
+      "start": "18:00",
+      "title": "Автограф: Павло Белянський",
+      "speakers": [
+        "Павло Белянський"
+      ],
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "pavlo-belianskyi"
+      ]
+    },
+    {
+      "id": "d2-auto2-1300",
+      "dayId": "d2",
+      "stageId": "auto2",
+      "start": "13:00",
+      "title": "Автограф: Ярина Вовк",
+      "speakers": [
+        "Ярина Вовк"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-auto2-1400",
+      "dayId": "d2",
+      "stageId": "auto2",
+      "start": "14:00",
+      "title": "Автограф: Катерина Шильпп, Наталя Нестерук, Аліса Корж та Ольга Мерц",
+      "speakers": [
+        "Катерина Шильпп, Наталя Нестерук, Аліса Корж та Ольга Мерц"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-auto2-1500",
+      "dayId": "d2",
+      "stageId": "auto2",
+      "start": "15:00",
+      "title": "Автограф: Данило Лубківський",
+      "speakers": [
+        "Данило Лубківський"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-auto2-1600",
+      "dayId": "d2",
+      "stageId": "auto2",
+      "start": "16:00",
+      "title": "Автограф: Павло Дерев'янко",
+      "speakers": [
+        "Павло Дерев'янко"
+      ],
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "pavlo-derevianko"
+      ]
+    },
+    {
+      "id": "d2-auto2-1700",
+      "dayId": "d2",
+      "stageId": "auto2",
+      "start": "17:00",
+      "title": "Автограф: Артур Дронь",
+      "speakers": [
+        "Артур Дронь"
+      ],
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "artur-dron"
+      ]
+    },
+    {
+      "id": "d2-auto2-1900",
+      "dayId": "d2",
+      "stageId": "auto2",
+      "start": "19:00",
+      "title": "Автограф: Артем Чех",
+      "speakers": [
+        "Артем Чех"
+      ],
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "artem-chekh"
+      ]
+    },
+    {
+      "id": "d2-auto3-1200",
+      "dayId": "d2",
+      "stageId": "auto3",
+      "start": "12:00",
+      "title": "Автограф: Катерина Корнієнко",
+      "speakers": [
+        "Катерина Корнієнко"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-auto3-1300",
+      "dayId": "d2",
+      "stageId": "auto3",
+      "start": "13:00",
+      "title": "Автограф: Наталія Довгопол",
+      "speakers": [
+        "Наталія Довгопол"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-auto3-1400",
+      "dayId": "d2",
+      "stageId": "auto3",
+      "start": "14:00",
+      "title": "Автограф: Софія Шайда",
+      "speakers": [
+        "Софія Шайда"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-auto3-1430",
+      "dayId": "d2",
+      "stageId": "auto3",
+      "start": "14:30",
+      "title": "Автограф: Оксана Ковальчук",
+      "speakers": [
+        "Оксана Ковальчук"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-auto3-1500",
+      "dayId": "d2",
+      "stageId": "auto3",
+      "start": "15:00",
+      "title": "Автограф: Володимир Станчишин",
+      "speakers": [
+        "Володимир Станчишин"
+      ],
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "volodymyr-stanchyshyn"
+      ]
+    },
+    {
+      "id": "d2-auto3-1600",
+      "dayId": "d2",
+      "stageId": "auto3",
+      "start": "16:00",
+      "title": "Автограф: Мирослав Лаюк",
+      "speakers": [
+        "Мирослав Лаюк"
+      ],
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "myroslav-laiuk"
+      ]
+    },
+    {
+      "id": "d2-auto3-1630",
+      "dayId": "d2",
+      "stageId": "auto3",
+      "start": "16:30",
+      "title": "Автограф: Віра Агеєва",
+      "speakers": [
+        "Віра Агеєва"
+      ],
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "vira-aheieva"
+      ]
+    },
+    {
+      "id": "d2-auto3-1700",
+      "dayId": "d2",
+      "stageId": "auto3",
+      "start": "17:00",
+      "title": "Автограф: Олена Мулик",
+      "speakers": [
+        "Олена Мулик"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d2-auto3-1730",
+      "dayId": "d2",
+      "stageId": "auto3",
+      "start": "17:30",
+      "title": "Автограф: Радомир Мокрик",
+      "speakers": [
+        "Радомир Мокрик"
+      ],
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "radomyr-mokryk"
+      ]
+    },
+    {
+      "id": "d2-auto3-1800",
+      "dayId": "d2",
+      "stageId": "auto3",
+      "start": "18:00",
+      "title": "Автографи: автори збірки «Пісні світанку»",
+      "speakers": [
+        "А. Achell",
+        "Дарія Піскозуб",
+        "Наталія Довгопол",
+        "Наталія Матолінець",
+        "Світлана Тараторіна",
+        "Ірина Грабовська",
+        "Володимир Кузнєцов",
+        "Павло Дерев'янко"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "pavlo-derevianko"
+      ]
+    },
+    {
+      "id": "d2-auto3-1830",
+      "dayId": "d2",
+      "stageId": "auto3",
+      "start": "18:30",
+      "title": "Автограф: Наталя Оздемір",
+      "speakers": [
+        "Наталя Оздемір"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-yarmarok-1000",
+      "dayId": "d3",
+      "stageId": "yarmarok",
+      "start": "10:00",
+      "end": "20:00",
+      "title": "Книжковий ярмарок",
+      "description": "9 корпус. Понад 50 видавництв.",
+      "speakers": [],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": true,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-club-1200",
+      "dayId": "d3",
+      "stageId": "club",
+      "start": "12:00",
+      "title": "Криваві пащі левів: презентація роману «Боги мого краю дуже люблять кров»",
+      "speakers": [
+        "Євгенія Кужавська"
+      ],
+      "moderator": "Катерина Ільчук",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-club-1300",
+      "dayId": "d3",
+      "stageId": "club",
+      "start": "13:00",
+      "title": "Секрети та залаштунки українського телебачення",
+      "description": "Розмова про драмеді від Емми Антонюк",
+      "speakers": [
+        "Емма Антонюк"
+      ],
+      "moderator": "Дзвінка Завалій",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-club-1400",
+      "dayId": "d3",
+      "stageId": "club",
+      "start": "14:00",
+      "title": "«Харизмат»: чому сьогодні так актуальна поява героя із Середньовіччя",
+      "speakers": [
+        "Люко Дашвар"
+      ],
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "liuko-dashvar"
+      ]
+    },
+    {
+      "id": "d3-club-1500",
+      "dayId": "d3",
+      "stageId": "club",
+      "start": "15:00",
+      "title": "Про що нам не збрехала Летиція. Про пам’ять, правду і вигадку в літературі",
+      "speakers": [
+        "Віра Курико"
+      ],
+      "moderator": "Оксана Павленко",
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "vira-kuryko"
+      ]
+    },
+    {
+      "id": "d3-club-1600",
+      "dayId": "d3",
+      "stageId": "club",
+      "start": "16:00",
+      "title": "Чи Кассандрою єдиною? Жіночий голос у кризові часи",
+      "speakers": [
+        "Анна Безпала"
+      ],
+      "moderator": "Тетяна Власова",
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "anna-bezpala"
+      ]
+    },
+    {
+      "id": "d3-club-1700",
+      "dayId": "d3",
+      "stageId": "club",
+      "start": "17:00",
+      "title": "«Чобіток Зельмана»: спадок поколінь, що пережив війну",
+      "speakers": [
+        "Олена Стяжкіна"
+      ],
+      "moderator": "Анатолій Дністровий",
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "olena-stiazhkina"
+      ]
+    },
+    {
+      "id": "d3-club-1800",
+      "dayId": "d3",
+      "stageId": "club",
+      "start": "18:00",
+      "title": "Майя Оппенгайм у Львові! Спільні виклики, різні контексти: про еволюцію патріархату",
+      "speakers": [
+        "Майя Оппенгайм"
+      ],
+      "moderator": "Зоя Казанжи",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-ukryttia-1100",
+      "dayId": "d3",
+      "stageId": "ukryttia",
+      "start": "11:00",
+      "title": "Бути надзвичайним: 12 портретів української стійкості",
+      "speakers": [
+        "Рустем Халіл",
+        "Алім Алієв",
+        "Євген Луняк"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-ukryttia-1200",
+      "dayId": "d3",
+      "stageId": "ukryttia",
+      "start": "12:00",
+      "title": "Українські відьми: від ранньомодерних судів до народних оповідок",
+      "description": "Лекція",
+      "speakers": [
+        "Катерина Диса"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-ukryttia-1300",
+      "dayId": "d3",
+      "stageId": "ukryttia",
+      "start": "13:00",
+      "title": "Чому Дженні Ерпенбек важлива саме сьогодні?",
+      "description": "Про пам’ять і втрату, про любов і владу історії над людським життям",
+      "speakers": [
+        "Христина Назаркевич",
+        "Юрко Прохасько"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-ukryttia-1400",
+      "dayId": "d3",
+      "stageId": "ukryttia",
+      "start": "14:00",
+      "title": "Як історія допомагає зрозуміти нинішню війну",
+      "speakers": [
+        "Володимир В'ятрович",
+        "Євген Положій"
+      ],
+      "moderator": "Анна Шиманська",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-ukryttia-1500",
+      "dayId": "d3",
+      "stageId": "ukryttia",
+      "start": "15:00",
+      "title": "Презентація книги «Українська класична проза: 25 найкращих оповідань»",
+      "description": "Творча майстерня «Аґрафка»",
+      "speakers": [
+        "Романа Романишин",
+        "Андрій Лесів"
+      ],
+      "moderator": "Світлана Стретович",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-ukryttia-1600",
+      "dayId": "d3",
+      "stageId": "ukryttia",
+      "start": "16:00",
+      "title": "Життя на три букви",
+      "description": "Відверта розмова",
+      "speakers": [
+        "Дмитро Крапивенко"
+      ],
+      "moderator": "Софія Челяк",
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "dmytro-krapyvenko"
+      ]
+    },
+    {
+      "id": "d3-ukryttia-1700",
+      "dayId": "d3",
+      "stageId": "ukryttia",
+      "start": "17:00",
+      "title": "Презентація книжки «Птах і Фікус. Смертельна відпустка»",
+      "speakers": [
+        "Юрій Луценко"
+      ],
+      "moderator": "Наталія Балюк",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-ukryttia-1800",
+      "dayId": "d3",
+      "stageId": "ukryttia",
+      "start": "18:00",
+      "title": "Я бачу, вас цікавить бестселер: як з книжки зробити театральний хіт",
+      "speakers": [
+        "Максим Голенко"
+      ],
+      "moderator": "Остап Вакулюк",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-fantasy-1100",
+      "dayId": "d3",
+      "stageId": "fantasy",
+      "start": "11:00",
+      "title": "Презентація першої фентезі книги-нот «Музичні історії України»",
+      "speakers": [
+        "Павло Яремак",
+        "Марія Яремак"
+      ],
+      "moderator": "Уляна Горбачевська",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-fantasy-1200",
+      "dayId": "d3",
+      "stageId": "fantasy",
+      "start": "12:00",
+      "title": "Дискусія young&new adult",
+      "speakers": [
+        "Катерина Корнієнко",
+        "Валерія Савотіна",
+        "Наталя Кош"
+      ],
+      "moderator": "Анна Полегенько",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-fantasy-1300",
+      "dayId": "d3",
+      "stageId": "fantasy",
+      "start": "13:00",
+      "title": "Дискусія дебюти",
+      "speakers": [
+        "Мар'яна Бекало",
+        "A Achell",
+        "Аліна Дихман"
+      ],
+      "moderator": "Марина Ніцель",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-fantasy-1400",
+      "dayId": "d3",
+      "stageId": "fantasy",
+      "start": "14:00",
+      "title": "Дискусія про цикли й збірки",
+      "speakers": [
+        "Катерина Самойленко",
+        "Дарія Піскозуб",
+        "Володимир Кузнєцов"
+      ],
+      "moderator": "Анастасія Нікуліна",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-fantasy-1500",
+      "dayId": "d3",
+      "stageId": "fantasy",
+      "start": "15:00",
+      "title": "Дискусія про любовні лінії",
+      "speakers": [
+        "Марина Ніцель",
+        "Ярина Каторож",
+        "Дара Корній",
+        "Ірина Кацімон"
+      ],
+      "moderator": "Вікторія Черевко",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-fantasy-1600",
+      "dayId": "d3",
+      "stageId": "fantasy",
+      "start": "16:00",
+      "title": "«Туконі — мешканець лісу». Від книжки-картинки до комп’ютерної гри",
+      "speakers": [
+        "Оксана Була"
+      ],
+      "moderator": "Анастасія Решетняк",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-fantasy-1700",
+      "dayId": "d3",
+      "stageId": "fantasy",
+      "start": "17:00",
+      "title": "Антиромантичне фентезі: як «Двоповня» працює з досвідом насильства і пригнічення",
+      "speakers": [
+        "Катерина Самойленко"
+      ],
+      "moderator": "Дарина Мозгова",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-fantasy-1800",
+      "dayId": "d3",
+      "stageId": "fantasy",
+      "start": "18:00",
+      "title": "«Апельсинове зілля»: презентація книги",
+      "speakers": [
+        "Наталя Кош"
+      ],
+      "moderator": "Вікторія Черевко",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-pravda-1100",
+      "dayId": "d3",
+      "stageId": "pravda",
+      "start": "11:00",
+      "title": "Презентація книжки Ксенії Циганчук «Вбивство з необережності»",
+      "speakers": [
+        "Ксенія Циганчук"
+      ],
+      "moderator": "Віоліна Ситнік",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-pravda-1200",
+      "dayId": "d3",
+      "stageId": "pravda",
+      "start": "12:00",
+      "title": "Як дебютанту продати наклад за місяць",
+      "speakers": [
+        "Катерина Шильпп",
+        "Алла Комарова"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-pravda-1300",
+      "dayId": "d3",
+      "stageId": "pravda",
+      "start": "13:00",
+      "title": "«Львівський гамбіт», або повернення комісара Вістовича",
+      "description": "Прем’єра історично-кримінального роману",
+      "speakers": [
+        "Богдан Коломійчук"
+      ],
+      "moderator": "Богдан Тихолоз",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-pravda-1400",
+      "dayId": "d3",
+      "stageId": "pravda",
+      "start": "14:00",
+      "title": "Прилетіла ластівочка: історія мелодії, що пережила століття",
+      "speakers": [
+        "Ірен Роздобудько"
+      ],
+      "moderator": "Богдан Коломійчук",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-pravda-1500",
+      "dayId": "d3",
+      "stageId": "pravda",
+      "start": "15:00",
+      "title": "Презентація книги «Гра чисел. Вижити заради любові»",
+      "speakers": [
+        "Євген Шибалов"
+      ],
+      "moderator": "Юрко Вовкогон",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-pravda-1600",
+      "dayId": "d3",
+      "stageId": "pravda",
+      "start": "16:00",
+      "title": "Ігор Захаренко «Мандри дорогами війни»",
+      "speakers": [
+        "Ігор Захаренко"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-pravda-1700",
+      "dayId": "d3",
+      "stageId": "pravda",
+      "start": "17:00",
+      "title": "«Між темрявою та світлом»: зустріч з авторкою",
+      "speakers": [
+        "Дара Корній"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-pravda-1800",
+      "dayId": "d3",
+      "stageId": "pravda",
+      "start": "18:00",
+      "title": "Любов до себе починається з?..",
+      "description": "Обговорення книги «На вагу золота»",
+      "speakers": [
+        "Альона Рязанцева"
+      ],
+      "moderator": "Віра Андрушко",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-kulturrra-1100",
+      "dayId": "d3",
+      "stageId": "kulturrra",
+      "start": "11:00",
+      "title": "Письменники у соцмережах: особливості контенту й аудиторії",
+      "description": "Лекція",
+      "speakers": [
+        "Ольга Саліпа"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-kulturrra-1200",
+      "dayId": "d3",
+      "stageId": "kulturrra",
+      "start": "12:00",
+      "title": "Презентація збірки «Хочу заміж» про мешканців лівобережної Херсонщини",
+      "speakers": [
+        "Олена Олійник"
+      ],
+      "moderator": "Галина Новосад",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-kulturrra-1300",
+      "dayId": "d3",
+      "stageId": "kulturrra",
+      "start": "13:00",
+      "title": "Пара з іронії та абсурду. Шляхи до гумору в літературі",
+      "speakers": [
+        "Сашко Лопушанський",
+        "Роман Голубовський"
+      ],
+      "moderator": "Катерина Мринська",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-kulturrra-1400",
+      "dayId": "d3",
+      "stageId": "kulturrra",
+      "start": "14:00",
+      "title": "Флірт, драма і хепі-енд: хіба так важко написати ромком?",
+      "speakers": [
+        "Альона Рязанцева",
+        "Юля Лаба"
+      ],
+      "moderator": "Олена Кузьміна",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-kulturrra-1500",
+      "dayId": "d3",
+      "stageId": "kulturrra",
+      "start": "15:00",
+      "title": "Менше слів! Коротка проза у перформативному читанні",
+      "speakers": [
+        "Таня Єрмак",
+        "Зоя Казанжи",
+        "Мар'яна Савка",
+        "Леся Вакулюк",
+        "Остап Вакулюк"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-kulturrra-1600",
+      "dayId": "d3",
+      "stageId": "kulturrra",
+      "start": "16:00",
+      "title": "Кохання, амбіції та теорія літератури: світ кампусної трилогії Девіда Лоджа",
+      "speakers": [
+        "Зоряна Рибчинська",
+        "Сашко Лопушанський",
+        "Ярина Мельник"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-kulturrra-1700",
+      "dayId": "d3",
+      "stageId": "kulturrra",
+      "start": "17:00",
+      "title": "Українська прем’єра роману «Пляж»",
+      "speakers": [
+        "Марина Пересагуа"
+      ],
+      "moderator": "Мар'яна Савка",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-kulturrra-1800",
+      "dayId": "d3",
+      "stageId": "kulturrra",
+      "start": "18:00",
+      "title": "Bookstagram і Booktok: як соціальні мережі створюють книжкові феномени",
+      "speakers": [
+        "Айя Нея",
+        "Злата Соловей",
+        "Ірина Кацімон"
+      ],
+      "moderator": "Влада Холод",
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-music-1900",
+      "dayId": "d3",
+      "stageId": "music",
+      "start": "19:00",
+      "title": "Гурт РОКАШ",
+      "speakers": [],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-music-2030",
+      "dayId": "d3",
+      "stageId": "music",
+      "start": "20:30",
+      "title": "Серпневі вірші і зірки: вечір поезії і музики",
+      "speakers": [
+        "Олена Гусейнова",
+        "Юлія Мусаковська",
+        "Тетяна Власова",
+        "Мар'яна Савка",
+        "Остап Сливинський",
+        "Іван Андрусяк",
+        "Анатолій Дністровий",
+        "Павло Вольвач",
+        "Олена Павлова",
+        "Власта Власенко",
+        "Любомир Стринаглюк",
+        "Павло Матюша",
+        "Сергій Колесник"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-auto1-1200",
+      "dayId": "d3",
+      "stageId": "auto1",
+      "start": "12:00",
+      "title": "Автограф: Рустем Халіл",
+      "speakers": [
+        "Рустем Халіл"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-auto1-1300",
+      "dayId": "d3",
+      "stageId": "auto1",
+      "start": "13:00",
+      "title": "Автограф: Олена Олійник",
+      "speakers": [
+        "Олена Олійник"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-auto1-1330",
+      "dayId": "d3",
+      "stageId": "auto1",
+      "start": "13:30",
+      "title": "Автограф: Катерина Диса",
+      "speakers": [
+        "Катерина Диса"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-auto1-1430",
+      "dayId": "d3",
+      "stageId": "auto1",
+      "start": "14:30",
+      "title": "Автограф: Роман Голубовський",
+      "speakers": [
+        "Роман Голубовський"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-auto1-1500",
+      "dayId": "d3",
+      "stageId": "auto1",
+      "start": "15:00",
+      "title": "Автограф: Богдан Коломійчук",
+      "speakers": [
+        "Богдан Коломійчук"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-auto1-1530",
+      "dayId": "d3",
+      "stageId": "auto1",
+      "start": "15:30",
+      "title": "Автограф: Євген Положій",
+      "speakers": [
+        "Євген Положій"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-auto1-1600",
+      "dayId": "d3",
+      "stageId": "auto1",
+      "start": "16:00",
+      "title": "Автограф: Таня Єрмак",
+      "speakers": [
+        "Таня Єрмак"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-auto1-1700",
+      "dayId": "d3",
+      "stageId": "auto1",
+      "start": "17:00",
+      "title": "Автограф: Анна Безпала",
+      "speakers": [
+        "Анна Безпала"
+      ],
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "anna-bezpala"
+      ]
+    },
+    {
+      "id": "d3-auto1-1800",
+      "dayId": "d3",
+      "stageId": "auto1",
+      "start": "18:00",
+      "title": "Автограф: Марина Пересагуа",
+      "speakers": [
+        "Марина Пересагуа"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-auto1-1900",
+      "dayId": "d3",
+      "stageId": "auto1",
+      "start": "19:00",
+      "title": "Автограф: Альона Рязанцева",
+      "speakers": [
+        "Альона Рязанцева"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-auto2-1200",
+      "dayId": "d3",
+      "stageId": "auto2",
+      "start": "12:00",
+      "title": "Автограф: Ольга Саліпа",
+      "speakers": [
+        "Ольга Саліпа"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-auto2-1430",
+      "dayId": "d3",
+      "stageId": "auto2",
+      "start": "14:30",
+      "title": "Автограф: Емма Антонюк",
+      "speakers": [
+        "Емма Антонюк"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-auto2-1500",
+      "dayId": "d3",
+      "stageId": "auto2",
+      "start": "15:00",
+      "title": "Автограф: Володимир В'ятрович",
+      "speakers": [
+        "Володимир В'ятрович"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-auto2-1530",
+      "dayId": "d3",
+      "stageId": "auto2",
+      "start": "15:30",
+      "title": "Автограф: Юлія Лаба",
+      "speakers": [
+        "Юлія Лаба"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-auto2-1600",
+      "dayId": "d3",
+      "stageId": "auto2",
+      "start": "16:00",
+      "title": "Автограф: Віра Курико",
+      "speakers": [
+        "Віра Курико"
+      ],
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "vira-kuryko"
+      ]
+    },
+    {
+      "id": "d3-auto2-1800",
+      "dayId": "d3",
+      "stageId": "auto2",
+      "start": "18:00",
+      "title": "Автограф: Олена Стяжкіна",
+      "speakers": [
+        "Олена Стяжкіна"
+      ],
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "olena-stiazhkina"
+      ]
+    },
+    {
+      "id": "d3-auto2-1900",
+      "dayId": "d3",
+      "stageId": "auto2",
+      "start": "19:00",
+      "title": "Автограф: Майя Оппенгайм",
+      "speakers": [
+        "Майя Оппенгайм"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-auto3-1300",
+      "dayId": "d3",
+      "stageId": "auto3",
+      "start": "13:00",
+      "title": "Автограф: Євгенія Кужавська",
+      "speakers": [
+        "Євгенія Кужавська"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-auto3-1500",
+      "dayId": "d3",
+      "stageId": "auto3",
+      "start": "15:00",
+      "title": "Автограф: Люко Дашвар",
+      "speakers": [
+        "Люко Дашвар"
+      ],
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": [
+        "liuko-dashvar"
+      ]
+    },
+    {
+      "id": "d3-auto3-1600",
+      "dayId": "d3",
+      "stageId": "auto3",
+      "start": "16:00",
+      "title": "Автограф: Євген Шибалов",
+      "speakers": [
+        "Євген Шибалов"
+      ],
+      "isTop20": false,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    },
+    {
+      "id": "d3-auto3-1800",
+      "dayId": "d3",
+      "stageId": "auto3",
+      "start": "18:00",
+      "title": "Автограф: Катерина Самойленко",
+      "speakers": [
+        "Катерина Самойленко"
+      ],
+      "isTop20": true,
+      "isOnline": false,
+      "isPaid": false,
+      "isBlock": false,
+      "authorSlugs": []
+    }
+  ]
+}
