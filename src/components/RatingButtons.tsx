@@ -1,7 +1,8 @@
 import type { Rating } from '../types';
 import { RATINGS, RATING_LABEL } from '../types';
+import { Icon } from './Icon';
 
-const SHORT: Record<Rating, string> = { must: '★', yes: 'Так', maybe: '?', no: 'Ні' };
+const SHORT: Record<Exclude<Rating, 'must'>, string> = { yes: 'Так', maybe: '?', no: 'Ні' };
 
 export function RatingButtons({
   value,
@@ -30,7 +31,7 @@ export function RatingButtons({
           aria-pressed={value === r}
           onClick={() => onChange(value === r ? null : r)}
         >
-          {size === 'lg' ? RATING_LABEL[r] : SHORT[r]}
+          {size === 'lg' ? RATING_LABEL[r] : r === 'must' ? <Icon name="star" size={11} filled={value === r} /> : SHORT[r]}
         </button>
       ))}
     </span>

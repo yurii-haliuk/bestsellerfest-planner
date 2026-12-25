@@ -1,13 +1,18 @@
 import { useEffect, useState } from 'react';
+import { Icon, type IconName } from './Icon';
 
 type Theme = 'light' | 'dark' | 'system';
-const KEY = 'bsf2:theme';
+const KEY = 'fp3:theme';
 
-/** Перемикач теми: системна → світла → темна. Типово йде за системою. */
+/** Перемикач теми: як у системі → світла → темна. */
 export function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>(() => {
-    const v = localStorage.getItem(KEY);
-    return v === 'light' || v === 'dark' ? v : 'system';
+    try {
+      const v = localStorage.getItem(KEY);
+      return v === 'light' || v === 'dark' ? v : 'system';
+    } catch {
+      return 'system';
+    }
   });
 
   useEffect(() => {
@@ -28,16 +33,16 @@ export function ThemeToggle() {
     light: 'Тема: світла',
     dark: 'Тема: темна',
   };
-  const icon: Record<Theme, string> = { system: '◐', light: '☀', dark: '☾' };
+  const icon: Record<Theme, IconName> = { system: 'auto', light: 'sun', dark: 'moon' };
 
   return (
     <button
-      className="theme-btn"
+      className="icon-btn"
       onClick={() => setTheme(next[theme])}
       title={`${label[theme]} — натисніть, щоб змінити`}
       aria-label={label[theme]}
     >
-      {icon[theme]}
+      <Icon name={icon[theme]} />
     </button>
   );
 }

@@ -6,6 +6,7 @@ import type { Event } from '../types';
 import { RATING_LABEL } from '../types';
 import { AuthorPhoto } from './AuthorPhoto';
 import { Badges } from './EventCard';
+import { Icon } from './Icon';
 import { RatingButtons } from './RatingButtons';
 
 export function SidePanel({ e, onClose }: { e: Event; onClose: () => void }) {
@@ -33,17 +34,14 @@ export function SidePanel({ e, onClose }: { e: Event; onClose: () => void }) {
   return (
     <aside className="side-panel" role="dialog" aria-label={e.title}>
       <div className="side-panel__top">
-        <span className="side-panel__where">
-          {dayLabel(program, e.dayId)} · {e.start}–{e.end} · {stage?.name}
-        </span>
+        <h2 className="side-panel__title">{e.title}</h2>
         <button ref={closeBtn} className="icon-btn" onClick={onClose} aria-label="Закрити">
-          ✕
+          <Icon name="close" />
         </button>
       </div>
-
-      <h2 className="side-panel__title">
-        {e.title} <Badges e={e} />
-      </h2>
+      <p className="side-panel__where">
+        {dayLabel(program, e.dayId)} · {e.start}–{e.end} · {stage?.name} <Badges e={e} />
+      </p>
       {e.description && <p className="side-panel__desc">{e.description}</p>}
 
       {e.speakers.length > 0 && (

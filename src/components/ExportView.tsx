@@ -9,6 +9,7 @@ import { useNav } from '../nav';
 import { useGroupLens, useStore } from '../store';
 import type { Event, Ratings } from '../types';
 import { RATING_LABEL, RATING_WEIGHT } from '../types';
+import { Icon } from './Icon';
 
 function PrintEvent({ e, note, extra, clash }: { e: Event; note?: string; extra?: string; clash?: Event[] }) {
   const { program } = useNav();
@@ -18,7 +19,7 @@ function PrintEvent({ e, note, extra, clash }: { e: Event; note?: string; extra?
       <div className="p-event__body">
         <div className="p-event__time">
           {e.start}–{e.end} · {program.stageById.get(e.stageId)?.name}
-          {e.isFeatured && featuredLabel ? ` · ★ ${featuredLabel}` : ''}
+          {e.isFeatured && featuredLabel ? ` · ${featuredLabel}` : ''}
           {e.isOnline ? ' · онлайн' : ''}
           {e.isPaid ? ' · окремий квиток' : ''}
         </div>
@@ -26,10 +27,14 @@ function PrintEvent({ e, note, extra, clash }: { e: Event; note?: string; extra?
         {e.speakers.length > 0 && <div className="p-event__detail">{e.speakers.join(', ')}</div>}
         {e.moderator && <div className="p-event__detail">Модерує: {e.moderator}</div>}
         {extra && <div className="p-event__detail">{extra}</div>}
-        {note && <div className="p-event__note">✎ {note}</div>}
+        {note && (
+          <div className="p-event__note">
+            <Icon name="note" size={11} /> {note}
+          </div>
+        )}
         {clash && clash.length > 0 && (
           <div className="p-event__overlap">
-            ⚠ Накладка з: {clash.map((o) => `«${o.title}» (${o.start})`).join('; ')}
+            <Icon name="alert" size={11} /> Накладка з: {clash.map((o) => `«${o.title}» (${o.start})`).join('; ')}
           </div>
         )}
       </div>

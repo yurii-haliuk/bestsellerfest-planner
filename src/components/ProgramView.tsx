@@ -7,8 +7,8 @@ import { activate, Badges, EventCard, MemberChips } from './EventCard';
 import { RatingButtons } from './RatingButtons';
 import { VisibilityPicker } from './VisibilityPicker';
 
-// 1.9 px/хв → 30-хвилинний крок сітки = 57px (див. .stage-col__body у styles.css).
-const PX_PER_MIN = 1.9;
+// 2 px/хв → 30-хвилинний крок сітки = 60px (див. .stage-col__body у styles.css).
+const PX_PER_MIN = 2;
 const NARROW = '(max-width: 900px)';
 type Mode = 'grid' | 'list';
 
@@ -254,13 +254,13 @@ function AgendaRow({ e, onOpen }: { e: Event; onOpen: (e: Event) => void }) {
       onClick={() => onOpen(e)}
       onKeyDown={activate(() => onOpen(e))}
     >
+      <div className="agenda-row__title">{e.title}</div>
       <div className="agenda-row__meta">
         <span className="agenda-row__stage">{program.stageById.get(e.stageId)?.name}</span>
         <span>до {e.end}</span>
         <Badges e={e} />
         <MemberChips e={e} />
       </div>
-      <div className="agenda-row__title">{e.title}</div>
       {e.speakers.length > 0 && <div className="agenda-row__speakers">{e.speakers.join(', ')}</div>}
       <RatingButtons value={my} onChange={(r) => rate(e.id, r)} size="lg" />
     </div>

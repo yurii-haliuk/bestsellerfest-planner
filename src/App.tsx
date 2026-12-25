@@ -3,7 +3,6 @@ import { useAuth } from './auth';
 import { AuthView } from './components/AuthView';
 import { ExportView } from './components/ExportView';
 import { GroupView } from './components/GroupView';
-import { Modal } from './components/Modal';
 import { ProgramView } from './components/ProgramView';
 import { SettingsView } from './components/SettingsView';
 import { SidePanel } from './components/SidePanel';
@@ -131,9 +130,12 @@ export default function App() {
           </select>
         )}
         {syncStatus !== 'local' && (
-          <span className={`sync-dot sync-dot--${syncStatus}`} title={SYNC_TITLE[syncStatus]} role="status" aria-label={SYNC_TITLE[syncStatus]}>
-            ●
-          </span>
+          <span
+            className={`sync-dot sync-dot--${syncStatus}`}
+            title={SYNC_TITLE[syncStatus]}
+            role="status"
+            aria-label={SYNC_TITLE[syncStatus]}
+          />
         )}
         <ThemeToggle />
         {auth.available &&
@@ -158,6 +160,15 @@ export default function App() {
         </div>
       )}
 
+      {joinError && (
+        <p className="notice notice--error no-print" role="alert">
+          Не вдалося приєднатися до групи. {joinError}{' '}
+          <button className="link-btn" onClick={() => setJoinError(null)}>
+            Закрити
+          </button>
+        </p>
+      )}
+
       <main className={`main main--${view}`}>
         {view === 'program' && <ProgramView onOpen={setSelected} />}
         {view === 'summary' && <SummaryView onOpen={setSelected} />}
@@ -178,14 +189,6 @@ export default function App() {
 
       {selected && <SidePanel e={selected} onClose={() => setSelected(null)} />}
 
-      {joinError && (
-        <Modal title="Не вдалося приєднатися" onClose={() => setJoinError(null)}>
-          <p className="modal__lead">{joinError}</p>
-          <button className="btn" onClick={() => setJoinError(null)}>
-            Зрозуміло
-          </button>
-        </Modal>
-      )}
     </div>
   );
 }

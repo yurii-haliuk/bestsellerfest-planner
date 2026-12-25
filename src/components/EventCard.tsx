@@ -2,6 +2,7 @@ import { useNav } from '../nav';
 import { useGroupLens, useStore } from '../store';
 import type { Event } from '../types';
 import { RATING_LABEL } from '../types';
+import { Icon } from './Icon';
 import { RatingButtons } from './RatingButtons';
 
 export function Badges({ e }: { e: Event }) {
@@ -11,7 +12,7 @@ export function Badges({ e }: { e: Event }) {
     <>
       {e.isFeatured && featuredLabel && (
         <span className="badge badge--top" title={featuredTitle ?? featuredLabel}>
-          ★ {featuredLabel}
+          <Icon name="star" size={9} filled /> {featuredLabel}
         </span>
       )}
       {e.isOnline && <span className="badge badge--online" title="Зустріч онлайн">online</span>}

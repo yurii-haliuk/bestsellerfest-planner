@@ -1,34 +1,30 @@
 import { useState } from 'react';
 import { pendingCount, THRESHOLD_LABEL, wanters } from '../lib/group';
+import type { Cluster } from '../lib/route';
 import { toTime } from '../lib/schedule';
 import { plural } from '../lib/text';
-import type { Cluster } from '../lib/route';
 import { useSelection } from '../hooks';
 import { useNav } from '../nav';
 import { useGroupLens, useStore } from '../store';
 import type { Event, Threshold } from '../types';
 import { RATING_LABEL } from '../types';
 import { activate, Badges, MemberChips } from './EventCard';
-import { Modal } from './Modal';
 import { RatingButtons } from './RatingButtons';
 import { VisibilityPicker } from './VisibilityPicker';
 
 type Tab = 'route' | 'chosen' | 'disputed';
 
 export function SummaryView({ onOpen }: { onOpen: (e: Event) => void }) {
-  const { program } = useNav();
+  const { program, go } = useNav();
   const { plan, rate, threshold, setThreshold } = useStore();
   const { isGroup, voters, hidden, nameOf } = useGroupLens();
   const { chosen, disputed, route } = useSelection();
   const [tab, setTab] = useState<Tab>('route');
-  const [decide, setDecide] = useState<Cluster | null>(null);
 
   const skippedIds = new Set(route.skipped.map((e) => e.id));
   const undecidedIds = new Set(route.undecided.flatMap((c) => c.events.map((e) => e.id)));
   const list = tab === 'route' ? route.route : tab === 'chosen' ? chosen : disputed;
-  // Модалка рішення живе на свіжих даних: оцінка змінилась — кластер міг зникнути.
-  const liveCluster =
-    decide && route.undecided.find((c) => c.events.some((e) => decide.events.some((d) => d.id === e.id)));
+  const nothingYet = Object.keys(plan.ratings).length === 0;
 
   const row = (e: Event) => {
     const want = wanters(e.id, voters);
@@ -61,6 +57,52 @@ export function SummaryView({ onOpen }: { onOpen: (e: Event) => void }) {
       </div>
     );
   };
+
+  /** Накладка без рішення: вирішується тут же, без окремого вікна. */
+  const decision = (c: Cluster) => (
+    <section key={c.events[0].id} className="decision" aria-label="Накладка без рішення">
+      <h3 className="decision__title">
+        {program.days.find((d) => d.id === c.dayId)?.label}, {toTime(c.startMin)}–{toTime(c.endMin)}:{' '}
+        {plural(c.events.length, 'подія', 'події', 'подій')} одночасно
+      </h3>
+      <p className="decision__lead">
+        Хочуть їх однаково. Підвищте оцінку тієї, на яку йдете, або знизьте іншу — маршрут
+        перерахується сам.
+      </p>
+      {c.events.map((e) => (
+        <div key={e.id} className="decision__row">
+          <button className="decision__event" onClick={() => onOpen(e)}>
+            <span className="decision__name">{e.title}</span>
+            <span className="summary-row__meta">
+              {e.start}–{e.end} · {program.stageById.get(e.stageId)?.name}
+              {isGroup &&
+                ' · ' +
+                  voters
+                    .map((v) => (v.ratings[e.id] ? `${nameOf(v.id)}: ${RATING_LABEL[v.ratings[e.id]]}` : null))
+                    .filter(Boolean)
+                    .join(', ')}
+            </span>
+          </button>
+          <RatingButtons value={plan.ratings[e.id] ?? null} onChange={(r) => rate(e.id, r)} size="lg" />
+        </div>
+      ))}
+    </section>
+  );
+
+  if (nothingYet && !isGroup) {
+    return (
+      <div className="empty">
+        <h2>Тут з’явиться ваш маршрут</h2>
+        <p>
+          Позначте в програмі події, на які хочете піти: «маст-хев» або «так». Зведення збере з
+          них маршрут без накладок і покаже, де доведеться обирати.
+        </p>
+        <button className="btn btn--primary" onClick={() => go({ view: 'program' })}>
+          До програми
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="summary">
@@ -122,21 +164,12 @@ export function SummaryView({ onOpen }: { onOpen: (e: Event) => void }) {
       {tab === 'route' && (
         <p className="summary__lead">
           Маршрут — це обране без накладок. Де події перетинаються, лишається та, яку хочуть
-          сильніше («маст-хев» важить більше за «так»). Якщо бажання рівні — вирішуєте ви.
+          сильніше: «маст-хев» важить більше за «так».
         </p>
       )}
 
       {tab === 'route' && route.undecided.length > 0 && (
-        <div className="summary__overlaps">
-          {route.undecided.map((c) => (
-            <button key={c.events[0].id} className="overlap-line" onClick={() => setDecide(c)}>
-              <strong>
-                {program.days.find((d) => d.id === c.dayId)?.label}, {toTime(c.startMin)}–{toTime(c.endMin)}
-              </strong>{' '}
-              — {plural(c.events.length, 'подія', 'події', 'подій')} одночасно, бажання рівні: {c.events.map((e) => `«${e.title}»`).join(' · ')}
-            </button>
-          ))}
-        </div>
+        <div className="summary__decisions">{route.undecided.map(decision)}</div>
       )}
 
       <div className="summary__days">
@@ -150,7 +183,7 @@ export function SummaryView({ onOpen }: { onOpen: (e: Event) => void }) {
               <h3>
                 {d.label} <small>{d.weekday}</small>
               </h3>
-              {dayList.length === 0 && <p className="summary__empty">Порожньо.</p>}
+              {dayList.length === 0 && <p className="summary__empty">На цей день нічого.</p>}
               {dayList.map(row)}
               {skipped.length > 0 && (
                 <details className="summary__skipped">
@@ -162,41 +195,6 @@ export function SummaryView({ onOpen }: { onOpen: (e: Event) => void }) {
           );
         })}
       </div>
-
-      {liveCluster && (
-        <Modal title="Накладка: куди йдете?" onClose={() => setDecide(null)} wide>
-          <p className="modal__lead">
-            Ці події перетинаються, і хочуть їх однаково. Підвищте оцінку тієї, на яку йдете
-            (або знизьте іншу) — маршрут перерахується сам.
-          </p>
-          <div className="compare__cols">
-            {liveCluster.events.map((e) => (
-              <div key={e.id} className="compare__col">
-                <div className="summary-row__time">
-                  {e.start}–{e.end} · {program.stageById.get(e.stageId)?.name}
-                </div>
-                <strong>{e.title}</strong> <Badges e={e} />
-                {e.description && <p>{e.description}</p>}
-                {e.speakers.length > 0 && <p>{e.speakers.join(', ')}</p>}
-                {isGroup && (
-                  <div className="compare__ratings">
-                    {voters
-                      .map((v) => {
-                        const r = v.ratings[e.id];
-                        return r ? `${nameOf(v.id)}: ${RATING_LABEL[r]}` : null;
-                      })
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </div>
-                )}
-                <div className="compare__rate">
-                  <RatingButtons value={plan.ratings[e.id] ?? null} onChange={(r) => rate(e.id, r)} size="lg" />
-                </div>
-              </div>
-            ))}
-          </div>
-        </Modal>
-      )}
     </div>
   );
 }

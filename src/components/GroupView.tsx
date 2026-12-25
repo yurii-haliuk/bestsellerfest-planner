@@ -100,6 +100,13 @@ export function GroupView() {
         </form>
       </section>
 
+      {!group && groups.length > 0 && (
+        <section className="skeleton skeleton--inline" role="status" aria-label="Завантажуємо групу">
+          <div className="skeleton__row" />
+          <div className="skeleton__row" />
+        </section>
+      )}
+
       {group && (
         <>
           <section>

@@ -88,8 +88,15 @@ const StoreCtx = createContext<StoreState | null>(null);
 export function StoreProvider({ children }: { children: ReactNode }) {
   const { userId, loading } = useAuth();
   const { festivalId } = useNav();
-  // Поки відновлюється сесія, не знаємо, чий це план, — нічого не показуємо.
-  if (loading) return null;
+  // Поки відновлюється сесія, не знаємо, чий це план, — показуємо каркас.
+  if (loading)
+    return (
+      <div className="skeleton" role="status" aria-label="Завантаження">
+        <div className="skeleton__bar" />
+        <div className="skeleton__row" />
+        <div className="skeleton__block" />
+      </div>
+    );
   return (
     <StoreScope key={`${userId ?? 'anon'}:${festivalId}`} userId={userId} festivalId={festivalId}>
       {children}
