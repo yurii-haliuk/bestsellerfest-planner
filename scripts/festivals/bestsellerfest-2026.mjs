@@ -1,11 +1,12 @@
-// Генерація src/data/program.json та public/assets/top20.json.
+// Пакет даних фестивалю BestsellerFest 2026 → src/festivals/bestsellerfest-2026.json
 // Джерело: bestseller.fest.lviv.ua/programa + /programa/avtograf + головна (ТОП-20),
 // транскрибовано вручну 2026-08-02. Запуск: npm run data
+// Формат пакета описано в src/festivals/README.md.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 const days = [
   { id: 'd1', date: '2026-08-07', label: '7 серпня', weekday: "п'ятниця" },
@@ -84,11 +85,11 @@ function ev(dayId, stageId, start, title, o = {}) {
     ...(o.desc ? { description: o.desc } : {}),
     speakers,
     ...(o.mod ? { moderator: o.mod } : {}),
-    isTop20: !!o.top,
+    isFeatured: !!o.top,
     isOnline: !!o.online,
     isPaid: !!o.paid,
     isBlock: !!o.block,
-    authorSlugs: [
+    personSlugs: [
       ...new Set(speakers.map((n) => NAME_TO_SLUG[n]).filter(Boolean)),
     ],
   });
@@ -540,22 +541,38 @@ events.sort(
     a.start.localeCompare(b.start),
 );
 
-const program = { days, stages, events };
-mkdirSync(join(root, 'src/data'), { recursive: true });
-writeFileSync(join(root, 'src/data/program.json'), JSON.stringify(program, null, 2) + '\n');
+const meta = {
+  id: 'bestsellerfest-2026',
+  title: 'BestsellerFest',
+  edition: '2026',
+  city: 'Львів',
+  venue: '!FESTrepublic',
+  timezone: 'Europe/Kyiv',
+  sourceUrl: 'https://bestseller.fest.lviv.ua/programa',
+  dataAsOf: '2026-08-02',
+  official: false,
+  dayStart: '10:00',
+  dayEnd: '22:00',
+  featuredLabel: 'ТОП-20',
+  featuredTitle: 'ТОП-20 BestsellerFest',
+  // Сайт не публікує час завершення подій — тривалість виводиться правилами:
+  // до наступної події на сцені, не довше capMin; остання в дні — lastMin;
+  // автограф-слоти фіксовані.
+  durations: { capMin: 90, lastMin: 60, fixedByStageType: { autograph: 30 } },
+};
 
-const top20 = TOP20.map((a) => ({
-  slug: a.slug,
-  name: a.name,
-  photo: `/assets/authors/${a.slug}.jpg`,
-  books: [],
-  eventIds: events.filter((e) => e.authorSlugs.includes(a.slug)).map((e) => e.id),
-}));
-mkdirSync(join(root, 'public/assets/authors'), { recursive: true });
-mkdirSync(join(root, 'public/assets/books'), { recursive: true });
-writeFileSync(join(root, 'public/assets/top20.json'), JSON.stringify(top20, null, 2) + '\n');
+const people = TOP20.map((a) => ({ slug: a.slug, name: a.name }));
+
+const pack = { meta, days, stages, events, people };
+mkdirSync(join(root, 'src/festivals'), { recursive: true });
+writeFileSync(
+  join(root, 'src/festivals/bestsellerfest-2026.json'),
+  JSON.stringify(pack, null, 2) + '\n',
+);
 
 const mainCount = events.filter((e) => !e.stageId.startsWith('auto') && !e.isBlock).length;
 const autoCount = events.filter((e) => e.stageId.startsWith('auto')).length;
 console.log(`events: ${events.length} total, ${mainCount} main, ${autoCount} autograph`);
-for (const a of top20) if (!a.eventIds.length) console.log(`top20 without events: ${a.name}`);
+for (const a of people)
+  if (!events.some((e) => e.personSlugs.includes(a.slug)))
+    console.log(`featured person without events: ${a.name}`);

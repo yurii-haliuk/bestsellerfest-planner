@@ -1,27 +1,42 @@
-import { dayLabel, STAGE_BY_ID } from '../program';
-import { useStore } from '../store';
-import { useTop20 } from '../top20';
+import { useEffect, useRef } from 'react';
+import { dayLabel } from '../lib/program';
+import { useNav } from '../nav';
+import { useGroupLens, useStore } from '../store';
 import type { Event } from '../types';
 import { RATING_LABEL } from '../types';
 import { AuthorPhoto } from './AuthorPhoto';
-import { Badges, useVisibleOthers } from './EventCard';
+import { Badges } from './EventCard';
 import { RatingButtons } from './RatingButtons';
 
 export function SidePanel({ e, onClose }: { e: Event; onClose: () => void }) {
-  const { myPlan, rate, setNote, memberPlans } = useStore();
-  const { bySlug } = useTop20();
-  const visibleOthers = useVisibleOthers();
-  const my = myPlan.ratings[e.id] ?? null;
-  const stage = STAGE_BY_ID.get(e.stageId);
-  const authors = e.authorSlugs.map((s) => bySlug.get(s)).filter(Boolean);
+  const { program } = useNav();
+  const { plan, rate, setNote } = useStore();
+  const { visible } = useGroupLens();
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  const my = plan.ratings[e.id] ?? null;
+  const stage = program.stageById.get(e.stageId);
+  const people = e.personSlugs.map((s) => program.personBySlug.get(s)).filter((p) => !!p);
+
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null;
+    closeBtn.current?.focus();
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      before?.focus?.();
+    };
+  }, [e.id, onClose]);
 
   return (
-    <aside className="side-panel">
+    <aside className="side-panel" role="dialog" aria-label={e.title}>
       <div className="side-panel__top">
         <span className="side-panel__where">
-          {dayLabel(e.dayId)} · {e.start}–{e.end} · {stage?.name}
+          {dayLabel(program, e.dayId)} · {e.start}–{e.end} · {stage?.name}
         </span>
-        <button className="side-panel__close" onClick={onClose} title="Закрити">
+        <button ref={closeBtn} className="icon-btn" onClick={onClose} aria-label="Закрити">
           ✕
         </button>
       </div>
@@ -42,15 +57,15 @@ export function SidePanel({ e, onClose }: { e: Event; onClose: () => void }) {
         </p>
       )}
 
-      {authors.length > 0 && (
+      {people.some((p) => p.photo || p.books?.length) && (
         <div className="side-panel__authors">
-          {authors.map((a) => (
-            <div key={a!.slug} className="side-panel__author">
-              <AuthorPhoto name={a!.name} photo={a!.photo} size={56} />
+          {people.map((p) => (
+            <div key={p.slug} className="side-panel__author">
+              <AuthorPhoto name={p.name} photo={p.photo} size={56} />
               <div>
-                <div className="side-panel__author-name">{a!.name}</div>
+                <div className="side-panel__author-name">{p.name}</div>
                 <div className="side-panel__books">
-                  {a!.books.map((b) => (
+                  {(p.books ?? []).map((b) => (
                     <img key={b.cover} src={b.cover} alt={b.title} title={b.title} />
                   ))}
                 </div>
@@ -62,15 +77,15 @@ export function SidePanel({ e, onClose }: { e: Event; onClose: () => void }) {
 
       {!e.isBlock && (
         <div className="side-panel__rating">
-          <div className="side-panel__label">Моя оцінка:</div>
+          <div className="side-panel__label">Моя оцінка</div>
           <RatingButtons value={my} onChange={(r) => rate(e.id, r)} size="lg" />
         </div>
       )}
 
-      {!e.isBlock && visibleOthers.length > 0 && (
+      {!e.isBlock && visible.length > 0 && (
         <div className="side-panel__both">
-          {visibleOthers.map((m) => {
-            const r = memberPlans[m.id]?.ratings[e.id] ?? null;
+          {visible.map((m) => {
+            const r = m.ratings?.[e.id] ?? null;
             return (
               <div key={m.id} className={`who-line who-line--${r ?? 'none'}`}>
                 <strong>{m.name}:</strong> {r ? RATING_LABEL[r] : 'не оцінено'}
@@ -82,12 +97,16 @@ export function SidePanel({ e, onClose }: { e: Event; onClose: () => void }) {
 
       {!e.isBlock && (
         <div className="side-panel__note">
-          <div className="side-panel__label">Моя нотатка:</div>
+          <label className="side-panel__label" htmlFor="event-note">
+            Моя нотатка <span className="side-panel__hint">— бачите лише ви</span>
+          </label>
           <textarea
-            value={myPlan.notes[e.id] ?? ''}
+            id="event-note"
+            value={plan.notes[e.id] ?? ''}
             onChange={(ev) => setNote(e.id, ev.target.value)}
             placeholder="Чому цікаво, що спитати, яку книжку взяти на підпис…"
             rows={4}
+            maxLength={2000}
           />
         </div>
       )}

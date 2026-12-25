@@ -2,7 +2,3 @@ node_modules/
 dist/
 *.local
 .DS_Store
-
-# Фото авторів/обкладинок — суто приватне використання, у публічний репозиторій не потрапляють
-public/assets/authors/*.jpg
-public/assets/books/*.jpg

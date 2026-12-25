@@ -1,13 +1,19 @@
-import { useMemo } from 'react';
-import { useStore } from '../store';
-import type { Event, Member, PlanData } from '../types';
+import { useNav } from '../nav';
+import { useGroupLens, useStore } from '../store';
+import type { Event } from '../types';
 import { RATING_LABEL } from '../types';
 import { RatingButtons } from './RatingButtons';
 
 export function Badges({ e }: { e: Event }) {
+  const { program } = useNav();
+  const { featuredLabel, featuredTitle } = program.meta;
   return (
     <>
-      {e.isTop20 && <span className="badge badge--top" title="ТОП-20 BestsellerFest">★20</span>}
+      {e.isFeatured && featuredLabel && (
+        <span className="badge badge--top" title={featuredTitle ?? featuredLabel}>
+          ★ {featuredLabel}
+        </span>
+      )}
       {e.isOnline && <span className="badge badge--online" title="Зустріч онлайн">online</span>}
       {e.isPaid && <span className="badge badge--paid" title="Вхід за окремим квитком">₴ квиток</span>}
     </>
@@ -25,32 +31,17 @@ export function initials(name: string): string {
   );
 }
 
-/** Учасники, чиї оцінки зараз показуються (без мене). */
-export function useVisibleOthers(): Member[] {
-  const { members, visibility } = useStore();
-  return useMemo(() => {
-    if (visibility === 'mine') return [];
-    const others = members.filter((m) => !m.isMe);
-    if (visibility === 'all') return others;
-    return others.filter((m) => visibility.includes(m.id));
-  }, [members, visibility]);
-}
-
-/** Чипи оцінок видимих учасників для події. */
-export function MemberChips({ e, plans }: { e: Event; plans: Record<string, PlanData> }) {
-  const visible = useVisibleOthers();
+/** Чипи оцінок учасників, які відкрили їх групі й обрані у фільтрі. */
+export function MemberChips({ e }: { e: Event }) {
+  const { visible } = useGroupLens();
   if (visible.length === 0) return null;
   return (
     <span className="both-ratings">
       {visible.map((m) => {
-        const r = plans[m.id]?.ratings[e.id] ?? null;
+        const r = m.ratings?.[e.id];
         if (!r) return null;
         return (
-          <span
-            key={m.id}
-            className={`who-chip who-chip--${r}`}
-            title={`${m.name}: ${RATING_LABEL[r]}`}
-          >
+          <span key={m.id} className={`who-chip who-chip--${r}`} title={`${m.name}: ${RATING_LABEL[r]}`}>
             {initials(m.name)}
           </span>
         );
@@ -59,34 +50,50 @@ export function MemberChips({ e, plans }: { e: Event; plans: Record<string, Plan
   );
 }
 
+/** Enter/пробіл на картці відкривають її так само, як клік. */
+export const activate = (fn: () => void) => (ev: React.KeyboardEvent) => {
+  if (ev.key === 'Enter' || ev.key === ' ') {
+    ev.preventDefault();
+    fn();
+  }
+};
+
+export function displayTitle(e: Event): string {
+  return e.stageId.startsWith('auto') ? e.title.replace(/^Автографи?: /, '') : e.title;
+}
+
 export function EventCard({
   e,
   onOpen,
   style,
+  compact,
 }: {
   e: Event;
   onOpen: (e: Event) => void;
   style?: React.CSSProperties;
+  /** Короткий слот: одна лінія назви, без спікерів. */
+  compact: boolean;
 }) {
-  const { myPlan, rate, memberPlans } = useStore();
-  const my = myPlan.ratings[e.id] ?? null;
-  const isAuto = e.stageId.startsWith('auto');
-  const title = isAuto ? e.title.replace(/^Автографи?: /, '') : e.title;
-
+  const { plan, rate } = useStore();
+  const my = plan.ratings[e.id] ?? null;
   return (
     <div
-      className={`event-card ${my ? `event-card--${my}` : ''} ${isAuto ? 'event-card--auto' : ''}`}
+      className={`event-card ${my ? `event-card--${my}` : ''} ${compact ? 'event-card--auto' : ''}`}
       style={style}
+      role="button"
+      tabIndex={0}
+      aria-label={`${e.start}, ${e.title}${my ? `, моя оцінка: ${RATING_LABEL[my]}` : ''}`}
       onClick={() => onOpen(e)}
+      onKeyDown={activate(() => onOpen(e))}
       title={e.title}
     >
       <div className="event-card__head">
         <span className="event-card__time">{e.start}</span>
         <Badges e={e} />
-        <MemberChips e={e} plans={memberPlans} />
+        <MemberChips e={e} />
       </div>
-      <div className="event-card__title">{title}</div>
-      {!isAuto && e.speakers.length > 0 && (
+      <div className="event-card__title">{compact ? displayTitle(e) : e.title}</div>
+      {!compact && e.speakers.length > 0 && (
         <div className="event-card__speakers">{e.speakers.join(', ')}</div>
       )}
       <div className="event-card__rate">

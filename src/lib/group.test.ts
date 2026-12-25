@@ -1,24 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { isDisputed, passesThreshold, pendingCount, wanters, type MemberPlan } from './group';
-import type { Rating } from '../types';
+import { desire, isDisputed, passesThreshold, pendingCount, wanters, type Voter } from './group';
 
-function mp(id: string, ratings: Record<string, Rating>): MemberPlan {
-  return { id, plan: { ratings, notes: {} } };
-}
-
-const plans: MemberPlan[] = [
-  mp('a', { e1: 'must', e2: 'must', e3: 'no' }),
-  mp('b', { e1: 'yes', e2: 'maybe', e3: 'yes' }),
-  mp('c', { e1: 'no', e3: 'maybe' }),
+const voters: Voter[] = [
+  { id: 'a', ratings: { e1: 'must', e2: 'must', e3: 'no' } },
+  { id: 'b', ratings: { e1: 'yes', e2: 'maybe', e3: 'yes' } },
+  { id: 'c', ratings: { e1: 'no', e3: 'maybe' } },
 ];
 
 describe('wanters — хто хоче на подію', () => {
   it('рахує лише must/yes', () => {
-    expect(wanters('e1', plans)).toEqual(['a', 'b']);
-    expect(wanters('e2', plans)).toEqual(['a']);
+    expect(wanters('e1', voters)).toEqual(['a', 'b']);
+    expect(wanters('e2', voters)).toEqual(['a']);
   });
   it('порожньо, якщо ніхто не оцінив', () => {
-    expect(wanters('e404', plans)).toEqual([]);
+    expect(wanters('e404', voters)).toEqual([]);
+  });
+});
+
+describe('desire — сумарна вага бажання', () => {
+  it('must=3, yes=2; maybe і no не додають', () => {
+    expect(desire('e1', voters)).toBe(5);
+    expect(desire('e2', voters)).toBe(3);
+    expect(desire('e3', voters)).toBe(2);
+    expect(desire('e404', voters)).toBe(0);
   });
 });
 
@@ -32,38 +36,47 @@ describe('passesThreshold — поріг спільности', () => {
     expect(passesThreshold(2, 4, 'majority')).toBe(false);
     expect(passesThreshold(3, 5, 'majority')).toBe(true);
   });
-  it('two: хоча б двоє (або всі, якщо соло)', () => {
+  it('two: хоча б двоє (а соло — один)', () => {
     expect(passesThreshold(2, 5, 'two')).toBe(true);
     expect(passesThreshold(1, 5, 'two')).toBe(false);
-    expect(passesThreshold(1, 1, 'two')).toBe(true); // соло: min(2, total)
+    expect(passesThreshold(1, 1, 'two')).toBe(true);
   });
   it('any: хоч хтось', () => {
     expect(passesThreshold(1, 5, 'any')).toBe(true);
-    expect(passesThreshold(0, 5, 'any')).toBe(false);
+  });
+  it('нуль охочих не проходить жоден поріг', () => {
+    for (const t of ['all', 'majority', 'two', 'any'] as const)
+      expect(passesThreshold(0, 3, t)).toBe(false);
   });
 });
 
 describe('isDisputed — спірні події', () => {
   it('must проти no — спірна', () => {
-    expect(isDisputed('e1', plans)).toBe(true); // a: must, c: no
+    expect(isDisputed('e1', voters)).toBe(true);
   });
-  it('must проти maybe — спірна (розкид 2)', () => {
-    expect(isDisputed('e2', plans)).toBe(true); // must vs maybe
+  it('must проти maybe — розкид 2 щаблі, спірна', () => {
+    expect(isDisputed('e2', voters)).toBe(true);
   });
-  it('yes проти maybe — не спірна (розкид 1)', () => {
-    expect(isDisputed('e3', [mp('a', { e3: 'yes' }), mp('b', { e3: 'maybe' })])).toBe(false);
+  it('yes проти maybe — сусідні щаблі, не спірна', () => {
+    expect(isDisputed('e9', [
+      { id: 'a', ratings: { e9: 'yes' } },
+      { id: 'b', ratings: { e9: 'maybe' } },
+    ])).toBe(false);
   });
-  it('одна оцінка — не спірна', () => {
-    expect(isDisputed('x', [mp('a', { x: 'must' }), mp('b', {})])).toBe(false);
+  it('maybe проти no — ніхто не хоче, не спірна', () => {
+    expect(isDisputed('e9', [
+      { id: 'a', ratings: { e9: 'maybe' } },
+      { id: 'b', ratings: { e9: 'no' } },
+    ])).toBe(false);
   });
-  it('ніхто не хоче — не спірна, навіть із розкидом', () => {
-    expect(isDisputed('x', [mp('a', { x: 'maybe' }), mp('b', { x: 'no' })])).toBe(false);
+  it('оцінив лише один — не спірна', () => {
+    expect(isDisputed('e2', [voters[0], voters[2]])).toBe(false);
   });
 });
 
 describe('pendingCount', () => {
-  it('рахує тих, хто не оцінив', () => {
-    expect(pendingCount('e2', plans)).toBe(1); // c не оцінив e2
-    expect(pendingCount('e1', plans)).toBe(0);
+  it('рахує тих, хто ще не оцінив', () => {
+    expect(pendingCount('e2', voters)).toBe(1);
+    expect(pendingCount('e1', voters)).toBe(0);
   });
 });

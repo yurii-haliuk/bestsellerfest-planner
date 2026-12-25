@@ -1,7 +1,6 @@
 import type { Rating } from '../types';
-import { RATING_LABEL } from '../types';
+import { RATINGS, RATING_LABEL } from '../types';
 
-const ORDER: Rating[] = ['must', 'yes', 'maybe', 'no'];
 const SHORT: Record<Rating, string> = { must: '★', yes: 'Так', maybe: '?', no: 'Ні' };
 
 export function RatingButtons({
@@ -14,13 +13,21 @@ export function RatingButtons({
   size?: 'sm' | 'lg';
 }) {
   return (
-    <span className={`rating-btns rating-btns--${size}`} onClick={(e) => e.stopPropagation()}>
-      {ORDER.map((r) => (
+    <span
+      className={`rating-btns rating-btns--${size}`}
+      role="group"
+      aria-label="Оцінка"
+      onClick={(e) => e.stopPropagation()}
+      onKeyDown={(e) => e.stopPropagation()}
+    >
+      {RATINGS.map((r) => (
         <button
           key={r}
           type="button"
           className={`rating-btn rating-btn--${r} ${value === r ? 'is-active' : ''}`}
           title={RATING_LABEL[r]}
+          aria-label={RATING_LABEL[r]}
+          aria-pressed={value === r}
           onClick={() => onChange(value === r ? null : r)}
         >
           {size === 'lg' ? RATING_LABEL[r] : SHORT[r]}

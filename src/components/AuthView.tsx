@@ -1,15 +1,9 @@
 import { useState, type FormEvent } from 'react';
-import { useAuth } from '../auth';
+import { MIN_PASSWORD, useAuth } from '../auth';
 
-export function AuthView({
-  joinPending,
-  onDone,
-}: {
-  joinPending: boolean;
-  onDone: () => void;
-}) {
+export function AuthView({ joinPending, onDone }: { joinPending: boolean; onDone: () => void }) {
   const { signIn, signUp, resetPassword, recoveryMode, setNewPassword } = useAuth();
-  const [mode, setMode] = useState<'in' | 'up'>('in');
+  const [mode, setMode] = useState<'in' | 'up'>(joinPending ? 'up' : 'in');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
@@ -21,23 +15,17 @@ export function AuthView({
     setBusy(true);
     setMsg(null);
     try {
-      if (recoveryMode) {
-        const err = await setNewPassword(password);
-        if (err) setMsg(err);
-        else onDone();
-      } else if (mode === 'up') {
+      let err: string | null;
+      if (recoveryMode) err = await setNewPassword(password);
+      else if (mode === 'up') {
         if (name.trim().length < 1) {
           setMsg('Вкажіть ім’я — його бачитимуть у групі.');
           return;
         }
-        const err = await signUp(email.trim(), password, name.trim());
-        if (err) setMsg(err);
-        else onDone();
-      } else {
-        const err = await signIn(email.trim(), password);
-        if (err) setMsg(err);
-        else onDone();
-      }
+        err = await signUp(email.trim(), password, name.trim());
+      } else err = await signIn(email.trim(), password);
+      if (err) setMsg(err);
+      else onDone();
     } finally {
       setBusy(false);
     }
@@ -50,16 +38,18 @@ export function AuthView({
           <h2>Новий пароль</h2>
           <input
             type="password"
-            placeholder="Новий пароль (мін. 6 символів)"
+            placeholder={`Новий пароль (мін. ${MIN_PASSWORD} символів)`}
+            aria-label="Новий пароль"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            minLength={6}
+            minLength={MIN_PASSWORD}
+            autoComplete="new-password"
           />
           <button className="btn btn--primary" disabled={busy}>
             Зберегти пароль
           </button>
-          {msg && <p className="auth__msg">{msg}</p>}
+          {msg && <p className="auth__msg" role="alert">{msg}</p>}
         </form>
       </div>
     );
@@ -79,14 +69,17 @@ export function AuthView({
           <input
             type="text"
             placeholder="Ім’я (бачитиме група)"
+            aria-label="Ім’я"
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={40}
+            autoComplete="nickname"
           />
         )}
         <input
           type="email"
           placeholder="Email"
+          aria-label="Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
@@ -94,11 +87,12 @@ export function AuthView({
         />
         <input
           type="password"
-          placeholder="Пароль (мін. 6 символів)"
+          placeholder={mode === 'up' ? `Пароль (мін. ${MIN_PASSWORD} символів)` : 'Пароль'}
+          aria-label="Пароль"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
-          minLength={6}
+          minLength={mode === 'up' ? MIN_PASSWORD : 6}
           autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
         />
         <button className="btn btn--primary" disabled={busy}>
@@ -130,10 +124,10 @@ export function AuthView({
             </button>
           )}
         </div>
-        {msg && <p className="auth__msg">{msg}</p>}
+        {msg && <p className="auth__msg" role="alert">{msg}</p>}
         <p className="auth__note">
-          Акаунт потрібен для збереження плану онлайн і груп. Без нього все працює локально в
-          цьому браузері.
+          Акаунт потрібен, щоб план зберігався онлайн, і для груп. Те, що ви вже оцінили в цьому
+          браузері, перейде в акаунт. Без акаунта все працює локально.
         </p>
       </form>
     </div>

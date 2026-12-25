@@ -10,427 +10,324 @@ import {
 } from 'react';
 import { useAuth } from './auth';
 import * as api from './lib/api';
-import type {
-  GroupInfo,
-  Member,
-  Notes,
-  PlanData,
-  Rating,
-  Ratings,
-  Threshold,
-  Visibility,
-} from './types';
+import type { Voter } from './lib/group';
+import {
+  clearAll, dirtyItems, fromPlanData, markPushed, mergeLocal, mergeRemote, parsePlan,
+  setNote as planSetNote, setRating as planSetRating, toPlanData, type LocalPlan,
+} from './lib/plan';
+import {
+  adoptAnonPlans, migrateLegacy, purgeUser, readJson, readPlan, removeKey, storedFestivals,
+  writeJson, writePlan,
+} from './lib/storage';
+import { useNav } from './nav';
+import type { GroupDetail, GroupRef, Member, PlanData, Rating, Threshold, Visibility } from './types';
 
-const SCHEMA_VERSION = 2;
-const POLL_MS = 10000;
+const POLL_MS = 20_000;
 const PUSH_DEBOUNCE_MS = 800;
 
 const K = {
-  myRatings: 'bsf2:myRatings',
-  myNotes: 'bsf2:myNotes',
-  activeGroup: 'bsf2:activeGroup',
-  visibility: (g: string) => `bsf2:visibility:${g}`,
-  threshold: 'bsf2:threshold',
-  schemaVersion: 'bsf:schemaVersion',
+  group: (userId: string, festivalId: string) => `fp3:group:${userId}:${festivalId}`,
+  visibility: (groupId: string) => `fp3:vis:${groupId}`,
+  threshold: 'fp3:threshold',
 };
 
-function read<T>(key: string, fallback: T): T {
-  try {
-    const v = localStorage.getItem(key);
-    return v === null ? fallback : (JSON.parse(v) as T);
-  } catch {
-    return fallback;
-  }
-}
-
-function write(key: string, value: unknown) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    /* приватний режим тощо — працюємо в пам'яті */
-  }
-}
-
-function readLegacyOrNew(): PlanData {
-  const ratings = read<Ratings | null>(K.myRatings, null);
-  if (ratings !== null) return { ratings, notes: read<Notes>(K.myNotes, {}) };
-  // Міграція з v1 (два локальні профілі): беремо план Юри як «мій».
-  const legacy = read<Ratings | null>('bsf:ratings:yura', null);
-  if (legacy !== null) return { ratings: legacy, notes: read<Notes>('bsf:notes:yura', {}) };
-  return { ratings: {}, notes: {} };
-}
-
-const planIsEmpty = (p: PlanData) =>
-  Object.keys(p.ratings).length === 0 && Object.keys(p.notes).length === 0;
-const plansEqual = (a: PlanData, b: PlanData) =>
-  JSON.stringify(a.ratings) === JSON.stringify(b.ratings) &&
-  JSON.stringify(a.notes) === JSON.stringify(b.notes);
-
-export type SyncStatus = 'off' | 'syncing' | 'ok' | 'error';
+/**
+ * local   — без акаунта, план лише в цьому браузері
+ * synced  — усе на сервері
+ * pending — є зміни, які ще не відправлено (відправляються)
+ * offline — немає зв'язку; зміни збережено локально і підуть пізніше
+ * error   — сервер відмовив
+ */
+export type SyncStatus = 'local' | 'synced' | 'pending' | 'offline' | 'error';
 
 export interface StoreState {
-  myPlan: PlanData;
+  plan: PlanData;
   rate: (eventId: string, r: Rating | null) => void;
   setNote: (eventId: string, text: string) => void;
-  resetMyPlan: () => void;
-  exportState: () => string;
-  importState: (json: string) => string | null;
+  resetPlan: () => void;
+  exportPlan: () => string;
+  /** Повертає текст помилки або null. */
+  importPlan: (json: string) => string | null;
 
-  groups: GroupInfo[];
-  activeGroup: GroupInfo | null;
+  syncStatus: SyncStatus;
+  syncError: string | null;
+  /** Скільки подій чекають на відправку. */
+  pending: number;
+  syncNow: () => void;
+
+  /** Групи цього фестивалю. */
+  groups: GroupRef[];
+  group: GroupDetail | null;
   setActiveGroupId: (id: string | null) => void;
-  members: Member[];
-  memberPlans: Record<string, PlanData>; // плани інших учасників (без мене)
-  refreshGroups: () => Promise<void>;
-  createNewGroup: (name: string) => Promise<void>;
-  renameActiveGroup: (name: string) => Promise<void>;
-  regenerateActiveInvite: () => Promise<void>;
-  deleteActiveGroup: () => Promise<void>;
-  leaveActiveGroup: () => Promise<void>;
+  createGroup: (name: string) => Promise<void>;
+  joinByCode: (code: string) => Promise<{ festivalId: string }>;
+  renameGroup: (name: string) => Promise<void>;
+  regenerateInvite: () => Promise<void>;
+  deleteGroup: () => Promise<void>;
+  leaveGroup: () => Promise<void>;
   kickMember: (userId: string) => Promise<void>;
+  transferOwnership: (userId: string) => Promise<void>;
+  setSharing: (share: boolean) => Promise<void>;
 
   visibility: Visibility;
   setVisibility: (v: Visibility) => void;
   threshold: Threshold;
   setThreshold: (t: Threshold) => void;
 
-  syncStatus: SyncStatus;
-  syncError: string | null;
-
-  pendingMigration: boolean;
-  resolveMigration: (useLocal: boolean) => Promise<void>;
-  joinCode: string | null;
-  performJoin: () => Promise<string | null>;
-  dismissJoin: () => void;
+  signOut: () => Promise<void>;
+  deleteAccount: () => Promise<void>;
 }
 
 const StoreCtx = createContext<StoreState | null>(null);
 
-function parseJoinHash(): string | null {
-  const m = location.hash.match(/#join=([0-9a-f]{12,})/i);
-  return m ? m[1] : null;
+/**
+ * Стан прив'язаний до пари «власник + фестиваль». При зміні будь-чого з двох
+ * внутрішній провайдер перемонтовується з нуля: таймери й запити старої пари
+ * скасовуються, і відповідь, що запізнилась, не може потрапити в чужий план.
+ */
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const { userId, loading } = useAuth();
+  const { festivalId } = useNav();
+  // Поки відновлюється сесія, не знаємо, чий це план, — нічого не показуємо.
+  if (loading) return null;
+  return (
+    <StoreScope key={`${userId ?? 'anon'}:${festivalId}`} userId={userId} festivalId={festivalId}>
+      {children}
+    </StoreScope>
+  );
 }
 
-export function StoreProvider({ children }: { children: ReactNode }) {
-  const { userId } = useAuth();
-  const [myPlan, setMyPlan] = useState<PlanData>(readLegacyOrNew);
-  const [groups, setGroups] = useState<GroupInfo[]>([]);
-  const [activeGroupId, setActiveGroupIdState] = useState<string | null>(() =>
-    read<string | null>(K.activeGroup, null),
-  );
-  const [members, setMembers] = useState<Member[]>([]);
-  const [memberPlans, setMemberPlans] = useState<Record<string, PlanData>>({});
-  const [visibility, setVisibilityState] = useState<Visibility>('mine');
-  const [threshold, setThresholdState] = useState<Threshold>(() =>
-    read<Threshold>(K.threshold, 'all'),
-  );
-  const [syncStatus, setSyncStatus] = useState<SyncStatus>('off');
-  const [syncError, setSyncError] = useState<string | null>(null);
-  const [serverPlanSnapshot, setServerPlanSnapshot] = useState<PlanData | null>(null);
-  const [pendingMigration, setPendingMigration] = useState(false);
-  const [joinCode, setJoinCode] = useState<string | null>(parseJoinHash);
+function StoreScope({
+  userId,
+  festivalId,
+  children,
+}: {
+  userId: string | null;
+  festivalId: string;
+  children: ReactNode;
+}) {
+  const auth = useAuth();
+  const { program } = useNav();
+  const owner = userId ?? 'anon';
 
-  write(K.schemaVersion, SCHEMA_VERSION);
-
-  const ref = useRef({ myPlan, userId, activeGroupId });
-  ref.current = { myPlan, userId, activeGroupId };
+  const [plan, setPlanState] = useState<LocalPlan>(() => {
+    migrateLegacy();
+    if (userId) adoptAnonPlans(userId);
+    return readPlan(owner, festivalId);
+  });
+  const planRef = useRef(plan);
+  const alive = useRef(true);
+  const chain = useRef<Promise<unknown>>(Promise.resolve());
   const pushTimer = useRef<number | null>(null);
 
-  const persistLocal = (plan: PlanData) => {
-    write(K.myRatings, plan.ratings);
-    write(K.myNotes, plan.notes);
-  };
+  const [status, setStatus] = useState<'idle' | 'offline' | 'error'>('idle');
+  const [syncError, setSyncError] = useState<string | null>(null);
 
-  const pushMyPlan = useCallback(async () => {
-    const { userId, myPlan } = ref.current;
-    if (!userId) return;
-    try {
-      setSyncStatus('syncing');
-      await api.upsertMyPlan(userId, myPlan);
-      setSyncStatus('ok');
-      setSyncError(null);
-    } catch (e: any) {
-      setSyncStatus('error');
-      setSyncError(e?.message ?? 'помилка збереження');
-    }
-  }, []);
+  const [allGroups, setAllGroups] = useState<GroupRef[]>([]);
+  const [activeGroupId, setActiveGroupIdState] = useState<string | null>(() =>
+    userId ? readJson<string | null>(K.group(userId, festivalId), null) : null,
+  );
+  const activeRef = useRef(activeGroupId);
+  const [group, setGroup] = useState<GroupDetail | null>(null);
+  const [visibility, setVisibilityState] = useState<Visibility>('mine');
+  const [threshold, setThresholdState] = useState<Threshold>(() => {
+    const t = readJson<string>(K.threshold, 'all');
+    return (['all', 'majority', 'two', 'any'] as string[]).includes(t) ? (t as Threshold) : 'all';
+  });
 
-  const schedulePush = useCallback(() => {
-    if (!ref.current.userId) return;
-    if (pushTimer.current) window.clearTimeout(pushTimer.current);
-    pushTimer.current = window.setTimeout(pushMyPlan, PUSH_DEBOUNCE_MS);
-  }, [pushMyPlan]);
-
-  const updatePlan = useCallback(
-    (fn: (p: PlanData) => PlanData) => {
-      setMyPlan((prev) => {
-        const next = fn(prev);
-        persistLocal(next);
-        return next;
-      });
-      schedulePush();
+  /** Єдине місце, де змінюється план: стан, ref для асинхронного коду і диск разом. */
+  const commit = useCallback(
+    (fn: (p: LocalPlan) => LocalPlan) => {
+      const next = fn(planRef.current);
+      if (next === planRef.current) return;
+      planRef.current = next;
+      writePlan(owner, festivalId, next);
+      setPlanState(next);
     },
-    [schedulePush],
+    [owner, festivalId],
   );
 
+  // ── Синхронізація плану ───────────────────────────────────────────────
+  /** Усі мережеві операції йдуть строго одна за одною. */
+  const enqueue = useCallback(<T,>(task: () => Promise<T>): Promise<T> => {
+    const run = chain.current.then(task, task);
+    chain.current = run.catch(() => {});
+    return run;
+  }, []);
+
+  const fail = useCallback((e: unknown) => {
+    if (!alive.current) return;
+    setStatus(api.isNetworkError(e) ? 'offline' : 'error');
+    setSyncError(api.explain(e));
+  }, []);
+
+  const push = useCallback(async () => {
+    const sent = dirtyItems(planRef.current);
+    if (Object.keys(sent).length === 0) return;
+    await api.pushPlan(festivalId, sent);
+    if (alive.current) commit((p) => markPushed(p, sent));
+  }, [festivalId, commit]);
+
+  const pull = useCallback(async () => {
+    const remote = await api.fetchPlan(festivalId);
+    if (alive.current) commit((p) => mergeRemote(p, remote));
+  }, [festivalId, commit]);
+
+  const pullGroups = useCallback(async () => {
+    if (!userId) return;
+    const all = await api.fetchGroups();
+    if (!alive.current) return;
+    setAllGroups(all);
+    const mine = all.filter((g) => g.festivalId === festivalId);
+    let id = activeRef.current;
+    if (!id || !mine.some((g) => g.id === id)) {
+      id = mine[0]?.id ?? null;
+      activeRef.current = id;
+      setActiveGroupIdState(id);
+      writeJson(K.group(userId, festivalId), id);
+    }
+    if (!id) {
+      setGroup(null);
+      return;
+    }
+    try {
+      const detail = await api.fetchGroup(id, userId);
+      if (alive.current && activeRef.current === id) setGroup(detail);
+    } catch (e) {
+      // Виключили з групи між двома запитами — наступний цикл це підхопить.
+      if (e instanceof api.ApiError && e.code === 'not_member') {
+        if (alive.current) setGroup(null);
+      } else throw e;
+    }
+  }, [userId, festivalId]);
+
+  /** Повний цикл: відправити своє → забрати серверне → довідправити → оновити групу. */
+  const sync = useCallback(
+    () =>
+      userId
+        ? enqueue(async () => {
+            try {
+              await push();
+              await pull();
+              await push();
+              await pullGroups();
+              if (alive.current) {
+                setStatus('idle');
+                setSyncError(null);
+              }
+            } catch (e) {
+              fail(e);
+            }
+          })
+        : Promise.resolve(),
+    [userId, enqueue, push, pull, pullGroups, fail],
+  );
+
+  const flush = useCallback(() => {
+    if (pushTimer.current) {
+      window.clearTimeout(pushTimer.current);
+      pushTimer.current = null;
+    }
+    if (!userId) return Promise.resolve();
+    return enqueue(async () => {
+      try {
+        await push();
+        if (alive.current) {
+          setStatus('idle');
+          setSyncError(null);
+        }
+      } catch (e) {
+        fail(e);
+      }
+    });
+  }, [userId, enqueue, push, fail]);
+
+  const schedulePush = useCallback(() => {
+    if (!userId) return;
+    if (pushTimer.current) window.clearTimeout(pushTimer.current);
+    pushTimer.current = window.setTimeout(flush, PUSH_DEBOUNCE_MS);
+  }, [userId, flush]);
+
+  useEffect(() => {
+    alive.current = true;
+    if (!userId) return;
+    sync();
+    // Плани інших фестивалів із невідправленими змінами (напр. щойно влиті анонімні).
+    for (const other of storedFestivals(userId)) {
+      if (other === festivalId) continue;
+      const stored = readPlan(userId, other);
+      const sent = dirtyItems(stored);
+      if (Object.keys(sent).length === 0) continue;
+      enqueue(async () => {
+        try {
+          await api.pushPlan(other, sent);
+          writePlan(userId, other, markPushed(readPlan(userId, other), sent));
+        } catch {
+          /* лишається в черзі до наступного разу */
+        }
+      });
+    }
+    const tick = window.setInterval(() => {
+      if (document.visibilityState === 'visible') sync();
+    }, POLL_MS);
+    const onVisibility = () => {
+      // Ховаємо вкладку — одразу відправляємо недослане; повертаємось — оновлюємось.
+      if (document.visibilityState === 'hidden') flush();
+      else sync();
+    };
+    const onOnline = () => sync();
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', flush);
+    window.addEventListener('online', onOnline);
+    return () => {
+      alive.current = false;
+      window.clearInterval(tick);
+      if (pushTimer.current) window.clearTimeout(pushTimer.current);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', flush);
+      window.removeEventListener('online', onOnline);
+    };
+  }, [userId, festivalId, sync, flush, enqueue]);
+
+  // ── Дії з планом ──────────────────────────────────────────────────────
   const rate = useCallback(
-    (eventId: string, r: Rating | null) =>
-      updatePlan((p) => {
-        const ratings = { ...p.ratings };
-        if (r === null) delete ratings[eventId];
-        else ratings[eventId] = r;
-        return { ...p, ratings };
-      }),
-    [updatePlan],
+    (eventId: string, r: Rating | null) => {
+      commit((p) => planSetRating(p, eventId, r, Date.now()));
+      schedulePush();
+    },
+    [commit, schedulePush],
   );
 
   const setNote = useCallback(
-    (eventId: string, text: string) =>
-      updatePlan((p) => {
-        const notes = { ...p.notes };
-        if (text.trim() === '') delete notes[eventId];
-        else notes[eventId] = text;
-        return { ...p, notes };
-      }),
-    [updatePlan],
+    (eventId: string, text: string) => {
+      commit((p) => planSetNote(p, eventId, text, Date.now()));
+      schedulePush();
+    },
+    [commit, schedulePush],
   );
 
-  const resetMyPlan = useCallback(() => {
-    const empty = { ratings: {}, notes: {} };
-    setMyPlan(empty);
-    persistLocal(empty);
+  const resetPlan = useCallback(() => {
+    commit((p) => clearAll(p, Date.now()));
     schedulePush();
-  }, [schedulePush]);
+  }, [commit, schedulePush]);
 
-  // ── Вхід: підтягнути план з акаунта; за потреби — діалог міграції ────
-  useEffect(() => {
-    if (!userId) {
-      setGroups([]);
-      setMembers([]);
-      setMemberPlans({});
-      setSyncStatus('off');
-      setPendingMigration(false);
-      return;
-    }
-    let cancelled = false;
-    (async () => {
-      try {
-        setSyncStatus('syncing');
-        const server = await api.fetchMyPlan(userId);
-        if (cancelled) return;
-        const local = ref.current.myPlan;
-        if (!planIsEmpty(local) && (!server || !plansEqual(local, server))) {
-          setServerPlanSnapshot(server);
-          setPendingMigration(true); // питаємо користувача (рішення Q6)
-        } else if (server && planIsEmpty(local)) {
-          setMyPlan(server);
-          persistLocal(server);
-        }
-        await refreshGroupsInner();
-        setSyncStatus('ok');
-        setSyncError(null);
-      } catch (e: any) {
-        if (!cancelled) {
-          setSyncStatus('error');
-          setSyncError(e?.message ?? 'не вдалося завантажити акаунт');
-        }
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId]);
-
-  const resolveMigration = useCallback(
-    async (useLocal: boolean) => {
-      setPendingMigration(false);
-      if (useLocal) {
-        await pushMyPlan();
-      } else {
-        const server = serverPlanSnapshot ?? { ratings: {}, notes: {} };
-        setMyPlan(server);
-        persistLocal(server);
-      }
-      setServerPlanSnapshot(null);
-    },
-    [pushMyPlan, serverPlanSnapshot],
-  );
-
-  // ── Групи ──────────────────────────────────────────────────────────────
-  const refreshGroupsInner = async () => {
-    const gs = await api.fetchMyGroups();
-    setGroups(gs);
-    const current = ref.current.activeGroupId;
-    if (current && !gs.some((g) => g.id === current)) {
-      setActiveGroupIdState(gs[0]?.id ?? null);
-      write(K.activeGroup, gs[0]?.id ?? null);
-    } else if (!current && gs.length > 0) {
-      setActiveGroupIdState(gs[0].id);
-      write(K.activeGroup, gs[0].id);
-    }
-  };
-
-  const refreshGroups = useCallback(async () => {
-    await refreshGroupsInner();
-  }, []);
-
-  const setActiveGroupId = useCallback((id: string | null) => {
-    setActiveGroupIdState(id);
-    write(K.activeGroup, id);
-    setMembers([]);
-    setMemberPlans({});
-  }, []);
-
-  const activeGroup = useMemo(
-    () => groups.find((g) => g.id === activeGroupId) ?? null,
-    [groups, activeGroupId],
-  );
-
-  // Видимість оцінок — на кожну групу окремо, типово «тільки свої».
-  useEffect(() => {
-    setVisibilityState(activeGroupId ? read<Visibility>(K.visibility(activeGroupId), 'mine') : 'mine');
-  }, [activeGroupId]);
-
-  const setVisibility = useCallback(
-    (v: Visibility) => {
-      setVisibilityState(v);
-      if (ref.current.activeGroupId) write(K.visibility(ref.current.activeGroupId), v);
-    },
-    [],
-  );
-
-  const setThreshold = useCallback((t: Threshold) => {
-    setThresholdState(t);
-    write(K.threshold, t);
-  }, []);
-
-  // ── Поллінг складу групи і планів учасників ───────────────────────────
-  const pullGroup = useCallback(async () => {
-    const { userId, activeGroupId } = ref.current;
-    if (!userId || !activeGroupId) return;
-    try {
-      const rows = await api.fetchMembers(activeGroupId);
-      const g = await api.fetchMyGroups();
-      setGroups(g);
-      const owner = g.find((x) => x.id === activeGroupId)?.ownerId;
-      setMembers(
-        rows.map((r) => ({
-          id: r.userId,
-          name: r.name,
-          isOwner: r.userId === owner,
-          isMe: r.userId === userId,
-        })),
-      );
-      const otherIds = rows.map((r) => r.userId).filter((id) => id !== userId);
-      setMemberPlans(await api.fetchPlans(otherIds));
-      setSyncStatus('ok');
-      setSyncError(null);
-    } catch (e: any) {
-      setSyncStatus('error');
-      setSyncError(e?.message ?? 'група недоступна');
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!userId || !activeGroupId) return;
-    pullGroup();
-    const t = window.setInterval(pullGroup, POLL_MS);
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') pullGroup();
-    };
-    document.addEventListener('visibilitychange', onVisible);
-    return () => {
-      window.clearInterval(t);
-      document.removeEventListener('visibilitychange', onVisible);
-    };
-  }, [userId, activeGroupId, pullGroup]);
-
-  const createNewGroup = useCallback(
-    async (name: string) => {
-      const { id } = await api.createGroup(name);
-      await refreshGroupsInner();
-      setActiveGroupId(id);
-    },
-    [setActiveGroupId],
-  );
-
-  const renameActiveGroup = useCallback(async (name: string) => {
-    if (!ref.current.activeGroupId) return;
-    await api.renameGroup(ref.current.activeGroupId, name);
-    await refreshGroupsInner();
-  }, []);
-
-  const regenerateActiveInvite = useCallback(async () => {
-    if (!ref.current.activeGroupId) return;
-    await api.regenerateInvite(ref.current.activeGroupId);
-    await refreshGroupsInner();
-  }, []);
-
-  const deleteActiveGroup = useCallback(async () => {
-    if (!ref.current.activeGroupId) return;
-    await api.deleteGroup(ref.current.activeGroupId);
-    setActiveGroupId(null);
-    await refreshGroupsInner();
-  }, [setActiveGroupId]);
-
-  const leaveActiveGroup = useCallback(async () => {
-    const { activeGroupId, userId } = ref.current;
-    if (!activeGroupId || !userId) return;
-    await api.removeMember(activeGroupId, userId);
-    setActiveGroupId(null);
-    await refreshGroupsInner();
-  }, [setActiveGroupId]);
-
-  const kickMember = useCallback(
-    async (memberId: string) => {
-      if (!ref.current.activeGroupId) return;
-      await api.removeMember(ref.current.activeGroupId, memberId);
-      await pullGroup();
-    },
-    [pullGroup],
-  );
-
-  // ── Приєднання за інвайт-лінком ───────────────────────────────────────
-  const performJoin = useCallback(async (): Promise<string | null> => {
-    if (!joinCode) return null;
-    try {
-      const { id } = await api.joinGroup(joinCode);
-      setJoinCode(null);
-      history.replaceState(null, '', location.pathname + location.search);
-      await refreshGroupsInner();
-      setActiveGroupId(id);
-      return null;
-    } catch (e: any) {
-      const msg: string = e?.message ?? '';
-      if (msg.includes('full')) return 'Група вже повна (максимум 5 осіб).';
-      if (msg.includes('not found')) return 'Запрошення недійсне або вже скасоване.';
-      return msg || 'Не вдалося приєднатися.';
-    }
-  }, [joinCode, setActiveGroupId]);
-
-  const dismissJoin = useCallback(() => {
-    setJoinCode(null);
-    history.replaceState(null, '', location.pathname + location.search);
-  }, []);
-
-  // ── Експорт / імпорт ──────────────────────────────────────────────────
-  const exportState = useCallback(
+  const exportPlan = useCallback(
     () =>
       JSON.stringify(
         {
-          schemaVersion: SCHEMA_VERSION,
+          app: 'fest-planner',
+          schemaVersion: 3,
+          festivalId,
           exportedAt: new Date().toISOString(),
-          ratings: myPlan.ratings,
-          notes: myPlan.notes,
+          items: planRef.current.items,
         },
         null,
         2,
       ),
-    [myPlan],
+    [festivalId],
   );
 
-  const importState = useCallback(
+  const importPlan = useCallback(
     (json: string): string | null => {
       let data: any;
       try {
@@ -438,62 +335,196 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       } catch {
         return 'Файл не є валідним JSON.';
       }
-      // v2 (мій план) або v1 (два профілі — беремо yura)
-      const ratings: Ratings | undefined = data.ratings?.yura ?? data.ratings;
-      const notes: Notes = data.notes?.yura ?? data.notes ?? {};
-      if (!ratings || typeof ratings !== 'object')
-        return 'У файлі немає оцінок — це не експорт планувальника.';
-      const plan = { ratings, notes };
-      setMyPlan(plan);
-      persistLocal(plan);
+      if (typeof data !== 'object' || data === null) return 'Це не експорт планувальника.';
+      if (typeof data.festivalId === 'string' && data.festivalId !== festivalId)
+        return `Це план для іншої події («${data.festivalId}»). Перемкніться на неї й імпортуйте ще раз.`;
+      const known = new Set(program.ratable.map((e) => e.id));
+      let incoming: LocalPlan | null = null;
+      if (data.items) {
+        // Власний формат: зберігає мітки часу, тож зливається чесно.
+        const parsed = parsePlan({ items: data.items });
+        if (parsed)
+          incoming = {
+            items: Object.fromEntries(Object.entries(parsed.items).filter(([id]) => known.has(id))),
+            dirty: [],
+          };
+      } else if (data.ratings) {
+        // Старі експорти (v1 — два профілі, v2 — один): файл вважаємо найсвіжішим.
+        const old = data.ratings.yura
+          ? { ratings: data.ratings.yura, notes: data.notes?.yura }
+          : { ratings: data.ratings, notes: data.notes };
+        incoming = fromPlanData(old, Date.now(), known);
+      }
+      if (!incoming || Object.keys(incoming.items).length === 0)
+        return 'У файлі немає оцінок для цієї події.';
+      const merged = incoming;
+      commit((p) => mergeLocal(p, merged));
       schedulePush();
       return null;
     },
-    [schedulePush],
+    [festivalId, program, commit, schedulePush],
   );
 
-  const value = useMemo<StoreState>(
-    () => ({
-      myPlan,
-      rate,
-      setNote,
-      resetMyPlan,
-      exportState,
-      importState,
-      groups,
-      activeGroup,
-      setActiveGroupId,
-      members,
-      memberPlans,
-      refreshGroups,
-      createNewGroup,
-      renameActiveGroup,
-      regenerateActiveInvite,
-      deleteActiveGroup,
-      leaveActiveGroup,
-      kickMember,
-      visibility,
-      setVisibility,
-      threshold,
-      setThreshold,
-      syncStatus,
-      syncError,
-      pendingMigration,
-      resolveMigration,
-      joinCode,
-      performJoin,
-      dismissJoin,
-    }),
-    [
-      myPlan, rate, setNote, resetMyPlan, exportState, importState,
-      groups, activeGroup, setActiveGroupId, members, memberPlans,
-      refreshGroups, createNewGroup, renameActiveGroup, regenerateActiveInvite,
-      deleteActiveGroup, leaveActiveGroup, kickMember,
-      visibility, setVisibility, threshold, setThreshold,
-      syncStatus, syncError, pendingMigration, resolveMigration,
-      joinCode, performJoin, dismissJoin,
-    ],
+  // ── Групи ─────────────────────────────────────────────────────────────
+  const groups = useMemo(
+    () => allGroups.filter((g) => g.festivalId === festivalId),
+    [allGroups, festivalId],
   );
+
+  const setActiveGroupId = useCallback(
+    (id: string | null) => {
+      activeRef.current = id;
+      setActiveGroupIdState(id);
+      setGroup(null);
+      if (userId) writeJson(K.group(userId, festivalId), id);
+      sync();
+    },
+    [userId, festivalId, sync],
+  );
+
+  useEffect(() => {
+    setVisibilityState(activeGroupId ? readJson<Visibility>(K.visibility(activeGroupId), 'all') : 'mine');
+  }, [activeGroupId]);
+
+  const setVisibility = useCallback((v: Visibility) => {
+    setVisibilityState(v);
+    if (activeRef.current) writeJson(K.visibility(activeRef.current), v);
+  }, []);
+
+  const setThreshold = useCallback((t: Threshold) => {
+    setThresholdState(t);
+    writeJson(K.threshold, t);
+  }, []);
+
+  /** Дія над групою: виконати в загальній черзі й одразу оновити склад. */
+  const groupAction = useCallback(
+    async (fn: () => Promise<unknown>) => {
+      await enqueue(fn);
+      await sync();
+    },
+    [enqueue, sync],
+  );
+  const needGroup = () => {
+    if (!activeRef.current) throw new api.ApiError('not_member', 'no active group');
+    return activeRef.current;
+  };
+
+  const createGroup = useCallback(
+    (name: string) =>
+      groupAction(async () => {
+        const { id } = await api.createGroup(festivalId, name);
+        activeRef.current = id;
+        setActiveGroupIdState(id);
+        if (userId) writeJson(K.group(userId, festivalId), id);
+      }),
+    [groupAction, festivalId, userId],
+  );
+
+  const joinByCode = useCallback(
+    async (code: string) => {
+      const g = await enqueue(() => api.joinGroup(code));
+      if (userId) writeJson(K.group(userId, g.festivalId), g.id);
+      if (g.festivalId === festivalId) {
+        activeRef.current = g.id;
+        setActiveGroupIdState(g.id);
+        await sync();
+      }
+      return { festivalId: g.festivalId };
+    },
+    [enqueue, sync, userId, festivalId],
+  );
+
+  const renameGroup = useCallback(
+    (name: string) => groupAction(() => api.renameGroup(needGroup(), name)),
+    [groupAction],
+  );
+  const regenerateInvite = useCallback(
+    () => groupAction(() => api.regenerateInvite(needGroup())),
+    [groupAction],
+  );
+  const kickMember = useCallback(
+    (memberId: string) => groupAction(() => api.removeMember(needGroup(), memberId)),
+    [groupAction],
+  );
+  const transferOwnership = useCallback(
+    (memberId: string) => groupAction(() => api.transferOwnership(needGroup(), memberId)),
+    [groupAction],
+  );
+  const setSharing = useCallback(
+    (share: boolean) => groupAction(() => api.setSharing(needGroup(), share)),
+    [groupAction],
+  );
+  const dropActive = useCallback(
+    (fn: (groupId: string) => Promise<unknown>) =>
+      groupAction(async () => {
+        const id = needGroup();
+        await fn(id);
+        removeKey(K.visibility(id));
+        activeRef.current = null;
+        setActiveGroupIdState(null);
+        setGroup(null);
+      }),
+    [groupAction],
+  );
+  const deleteGroup = useCallback(() => dropActive((id) => api.deleteGroup(id)), [dropActive]);
+  const leaveGroup = useCallback(
+    () => dropActive((id) => api.removeMember(id, userId!)),
+    [dropActive, userId],
+  );
+
+  // ── Акаунт ────────────────────────────────────────────────────────────
+  const signOut = useCallback(async () => {
+    await flush(); // дослати останні зміни, поки сесія ще дійсна
+    if (userId) purgeUser(userId);
+    await auth.signOut();
+  }, [flush, userId, auth]);
+
+  const deleteAccount = useCallback(async () => {
+    await api.deleteAccount();
+    if (userId) purgeUser(userId, true);
+    await auth.signOut();
+  }, [userId, auth]);
+
+  const data = useMemo(() => toPlanData(plan), [plan]);
+  const pending = userId ? plan.dirty.length : 0;
+  const syncStatus: SyncStatus = !userId
+    ? 'local'
+    : status === 'offline' || status === 'error'
+      ? status
+      : pending > 0
+        ? 'pending'
+        : 'synced';
+
+  const value: StoreState = {
+    plan: data,
+    rate,
+    setNote,
+    resetPlan,
+    exportPlan,
+    importPlan,
+    syncStatus,
+    syncError,
+    pending,
+    syncNow: sync,
+    groups,
+    group,
+    setActiveGroupId,
+    createGroup,
+    joinByCode,
+    renameGroup,
+    regenerateInvite,
+    deleteGroup,
+    leaveGroup,
+    kickMember,
+    transferOwnership,
+    setSharing,
+    visibility,
+    setVisibility,
+    threshold,
+    setThreshold,
+    signOut,
+    deleteAccount,
+  };
 
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;
 }
@@ -502,4 +533,53 @@ export function useStore(): StoreState {
   const ctx = useContext(StoreCtx);
   if (!ctx) throw new Error('useStore поза StoreProvider');
   return ctx;
+}
+
+/** Зріз групи для екранів: хто враховується в зведенні й чиї оцінки показувати. */
+export interface GroupLens {
+  /** Є група, і в ній, крім мене, ще хтось. */
+  isGroup: boolean;
+  me: Member | null;
+  others: Member[];
+  /** Учасники, що відкрили оцінки. */
+  sharing: Member[];
+  /** Учасники, що ще не відкрили оцінки (у зведенні не враховуються). */
+  hidden: Member[];
+  /** Я + ті, хто відкрив оцінки: з них рахуються спільні події й маршрут. */
+  voters: Voter[];
+  /** Ті з відкритих, кого обрано показувати у фільтрі. */
+  visible: Member[];
+  nameOf: (voterId: string) => string;
+}
+
+export function useGroupLens(): GroupLens {
+  const { plan, group, visibility } = useStore();
+  return useMemo(() => {
+    const members = group?.members ?? [];
+    const me = members.find((m) => m.isMe) ?? null;
+    const others = members.filter((m) => !m.isMe);
+    const sharing = others.filter((m) => m.ratings !== null);
+    const hidden = others.filter((m) => m.ratings === null);
+    const voters: Voter[] = [
+      { id: 'me', ratings: plan.ratings },
+      ...sharing.map((m) => ({ id: m.id, ratings: m.ratings! })),
+    ];
+    const visible =
+      visibility === 'mine'
+        ? []
+        : visibility === 'all'
+          ? sharing
+          : sharing.filter((m) => visibility.includes(m.id));
+    const names = new Map(members.map((m) => [m.id, m.name]));
+    return {
+      isGroup: others.length > 0,
+      me,
+      others,
+      sharing,
+      hidden,
+      voters,
+      visible,
+      nameOf: (id: string) => (id === 'me' ? 'Я' : (names.get(id) ?? '?')),
+    };
+  }, [plan, group, visibility]);
 }
